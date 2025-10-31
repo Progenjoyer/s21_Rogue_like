@@ -2,6 +2,7 @@ package s21.domain.map;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class Room {
     public int x, y;
@@ -24,13 +25,14 @@ public class Room {
         y = Utillity.random(zoneY, yMax);
     }
 
-    public void generateDoors() {
+    public void generateDoors(Set<Door.Side> allowedSides) {
         int doorCount = Utillity.random(Utillity.MIN_DOOR_NUMBERS, Utillity.MAX_DOOR_NUMBERS);
+        List<Door.Side> available = new ArrayList<>(allowedSides);
 
         for (int i = 0; i < doorCount; i++) {
-            int sideIndex = Utillity.random(0, 3);
-            Door.Side side = Door.Side.values()[sideIndex];
-
+            int sideIndex = Utillity.random(0, available.size() - 1);
+            Door.Side side = available.get(sideIndex);
+            available.remove(side);
             int doorX = 0;
             int doorY = 0;
 
@@ -52,10 +54,9 @@ public class Room {
                     doorY = Utillity.random(y + 1, y + height - 2);
                 }
             }
-
-            Door door = new Door(doorX, doorY, side);
-            doors.add(door);
+            doors.add(new Door(doorX, doorY, side));
         }
     }
+
 
 }
