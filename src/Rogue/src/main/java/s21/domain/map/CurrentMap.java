@@ -5,6 +5,23 @@ import java.util.*;
 public class CurrentMap {
     private final Map<Integer, Room> rooms = new HashMap<>();
     private final Set<Integer> connections = new HashSet<>();
+    private final List<List<int[]>> corridors = new ArrayList<>();
+
+    private int findRoomByDoor(int x, int y) {
+        for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
+            for (Door d : entry.getValue().doors) {
+                if (d.x == x && d.y == y) {
+                    return entry.getKey();
+                }
+            }
+        }
+        return -1;
+    }
+
+    public List<List<int[]>> getCorridors() {
+        return corridors;
+    }
+
     public void generateRooms() {
         Field.initGame();
         int roomId = 0;
@@ -15,7 +32,7 @@ public class CurrentMap {
                 int zoneY = row * Utillity.ZONE_HEIGHT;
                 Room room = new Room();
                 room.generateRoom(zoneX, zoneY, Utillity.ZONE_WIDTH, Utillity.ZONE_HEIGHT);
-                Set<Door.Side> allowedSides = getAllowedDoorSides(roomId);
+                Set<Sides> allowedSides = getAllowedDoorSides(roomId);
                 room.generateDoors(allowedSides);
                 rooms.put(roomId++, room);
                 Field.addRoomToField(room);
@@ -23,56 +40,111 @@ public class CurrentMap {
         }
     }
 
-    private Set<Door.Side> getAllowedDoorSides(int roomId) {
-        Set<Door.Side> allowed = new HashSet<>();
+    private Set<Sides> getAllowedDoorSides(int roomId) {
+        Set<Sides> allowed = new HashSet<>();
         List<Integer> neigh = getNeighbors(roomId);
         for (int n : neigh) {
             int delta = n - roomId;
             switch (delta) {
-                case -1 -> allowed.add(Door.Side.LEFT);
-                case 1  -> allowed.add(Door.Side.RIGHT);
-                case -3 -> allowed.add(Door.Side.TOP);
-                case 3  -> allowed.add(Door.Side.BOTTOM);
+                case -1 -> allowed.add(Sides.LEFT);
+                case 1  -> allowed.add(Sides.RIGHT);
+                case -3 -> allowed.add(Sides.TOP);
+                case 3  -> allowed.add(Sides.BOTTOM);
             }
         }
         return allowed;
     }
 
+    // тут же тоже надо опредлять fromdoor откуда и мб давать в carvecorridor
     public void generateRoads() {
         for (int key = 0; key < rooms.size(); key++) {
             Room room = rooms.get(key);
-            if (room == null) continue;
-
             for (Door fromDoor : room.doors) {
                 Map.Entry<Integer, Door> target = findTargetDoor(key, fromDoor);
                 if (target == null) continue;
                 Door neighborDoor = target.getValue();
-                carveCorridorBetween(fromDoor.x, fromDoor.y, neighborDoor.x, neighborDoor.y);
+                carveCorridorBetween(fromDoor, neighborDoor);
             }
         }
     }
 
-    private void carveCorridorBetween(int x1, int y1, int x2, int y2) {
-        while()
+    private void carveCorridorBetween(Door fromDoor, Door toDoor) {
+        int x1 = fromDoor.x;
+        int y1 = fromDoor.y;
+        int x2 = toDoor.x;
+        int y2 = toDoor.y;
+
+        // Смещаем точки наружу от комнаты
+        switch (fromDoor.getSide()) {
+            case TOP -> y1 -= 1;
+            case BOTTOM -> y1 += 1;
+            case LEFT -> x1 -= 1;
+            case RIGHT -> x1 += 1;
+        }
+
+        switch (toDoor.getSide()) {
+            case TOP -> y2 -= 1;
+            case BOTTOM -> y2 += 1;
+            case LEFT -> x2 -= 1;
+            case RIGHT -> x2 += 1;
+        }
+
+        List<int[]> path = new ArrayList<>();
+        boolean horizontalFirst = Utillity.random(0, 1) == 0;
+
+        int cx = x1;
+        int cy = y1;
+        path.add(new int[]{cx, cy});
+
+        if (horizontalFirst) {
+            while (cx != x2) {
+                cx += (x2 > cx) ? 1 : -1;
+                path.add(new int[]{cx, cy});
+            }
+            while (cy != y2) {
+                cy += (y2 > cy) ? 1 : -1;
+                path.add(new int[]{cx, cy});
+            }
+        } else {
+            while (cy != y2) {
+                cy += (y2 > cy) ? 1 : -1;
+                path.add(new int[]{cx, cy});
+            }
+            while (cx != x2) {
+                cx += (x2 > cx) ? 1 : -1;
+                path.add(new int[]{cx, cy});
+            }
+        }
+
+        // Сохраняем и отрисовываем
+        corridors.add(path);
+        Field.addCorridor(path);
+
+        int roomA = findRoomByDoor(fromDoor.x, fromDoor.y);
+        int roomB = findRoomByDoor(toDoor.x, toDoor.y);
+        if (roomA != -1 && roomB != -1) {
+            addConnection(roomA, roomB);
+        }
     }
 
+
+
     private Map.Entry<Integer, Door> findTargetDoor(int roomKey, Door fromDoor) {
-        boolean fromIsHorizontal = (fromDoor.side == Door.Side.TOP || fromDoor.side == Door.Side.BOTTOM);
+        boolean fromIsHorizontal = (fromDoor.getSide() == Sides.LEFT || fromDoor.getSide() == Sides.RIGHT);
         int bestNeighbor = -1;
         Door bestDoor = null;
         int bestDist = Integer.MAX_VALUE;
         List<Integer> neighbors = getNeighbors(roomKey);
         for (int neighborKey : neighbors) {
-            if (checkConnection(roomKey, neighborKey)) continue; // если комнаты уже связаны — пропускаем
+            if (checkConnection(roomKey, neighborKey)) continue;
 
             Room neighborRoom = rooms.get(neighborKey);
-            if (neighborRoom.doors.isEmpty()) continue;
 
             Door nearestSameOrient = null;
             int nearestDist = Integer.MAX_VALUE;
 
             for (Door d : neighborRoom.doors) {
-                boolean dIsHorizontal = (d.side == Door.Side.TOP || d.side == Door.Side.BOTTOM);
+                boolean dIsHorizontal = (d.getSide() == Sides.LEFT || d.getSide() == Sides.RIGHT);
                 if (dIsHorizontal != fromIsHorizontal) continue; // не той ориентации — пропускаем
 
                 int dist = Utillity.manhattan(fromDoor.x, fromDoor.y, d.x, d.y);

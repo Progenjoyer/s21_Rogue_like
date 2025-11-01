@@ -1,5 +1,7 @@
 package s21.domain.map;
 
+import java.util.List;
+
 public class Field {
     private static final CellTypes[][] field = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
 
@@ -22,11 +24,16 @@ public class Field {
         }
     }
 
-    public void setRoadIfEmptyOrWall(int x, int y) {
-        if (!Utillity.inBounds(x, y)) return;
-        CellTypes t = field[y][x];
-        if (t == CellTypes.EMPTY || t == CellTypes.WALL) {
-            field[y][x] = CellTypes.ROAD;
+    public static void addCorridor(List<int[]> path) {
+
+        for (int[] point : path) {
+            int x = point[0];
+            int y = point[1];
+
+            // чтобы не затирать двери, если путь начинается/заканчивается на них
+            if (field[y][x] != CellTypes.DOOR) {
+                field[y][x] = CellTypes.ROAD;
+            }
         }
     }
 

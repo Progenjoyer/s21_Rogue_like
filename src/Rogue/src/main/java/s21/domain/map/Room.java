@@ -8,7 +8,7 @@ public class Room {
     public int x, y;
     public int width;
     public int height;
-    public List<Door> doors = new ArrayList<Door>();
+    public List<Door> doors = new ArrayList<>();
 
     public void generateRoom(int zoneX, int zoneY, int zoneW, int zoneH) {
         height = Utillity.random(Utillity.MIN_ROOM_HEIGHT, Utillity.MAX_ROOM_HEIGHT);
@@ -25,14 +25,16 @@ public class Room {
         y = Utillity.random(zoneY, yMax);
     }
 
-    public void generateDoors(Set<Door.Side> allowedSides) {
+    public void generateDoors(Set<Sides> allowedSides) {
+        List<Sides> available = new ArrayList<>(allowedSides);
+
+        // сколько хотим дверей — но не больше доступных сторон
         int doorCount = Utillity.random(Utillity.MIN_DOOR_NUMBERS, Utillity.MAX_DOOR_NUMBERS);
-        List<Door.Side> available = new ArrayList<>(allowedSides);
+        doorCount = Math.max(0, Math.min(doorCount, available.size()));
 
         for (int i = 0; i < doorCount; i++) {
             int sideIndex = Utillity.random(0, available.size() - 1);
-            Door.Side side = available.get(sideIndex);
-            available.remove(side);
+            Sides side = available.remove(sideIndex);
             int doorX = 0;
             int doorY = 0;
 
