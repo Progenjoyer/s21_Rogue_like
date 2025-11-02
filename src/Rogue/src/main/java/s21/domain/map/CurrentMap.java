@@ -6,6 +6,26 @@ public class CurrentMap {
     private final Map<Integer, Room> rooms = new HashMap<>();
     private final Set<Integer> connections = new HashSet<>();
     private final List<List<int[]>> corridors = new ArrayList<>();
+    private int startRoomId;
+    private int endRoomId;
+
+    public int getStartRoomId() {
+        return startRoomId;
+    }
+
+    public int getEndRoomId() {
+        return endRoomId;
+    }
+
+    public void generateStartEndRoom() {
+        if (rooms.isEmpty()) return;
+        List<Integer> ids = new ArrayList<>(rooms.keySet());
+        startRoomId = ids.get(Utillity.random(0, ids.size() - 1));
+        do {
+            endRoomId = ids.get(Utillity.random(0, ids.size() - 1));
+        } while (endRoomId == startRoomId);
+        //Field.markStartEndRooms(rooms.get(startRoomId), rooms.get(endRoomId));
+    }
 
     private int findRoomByDoor(int x, int y) {
         for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
@@ -73,8 +93,6 @@ public class CurrentMap {
         int y1 = fromDoor.y;
         int x2 = toDoor.x;
         int y2 = toDoor.y;
-
-        // Смещаем точки наружу от комнаты
         switch (fromDoor.getSide()) {
             case TOP -> y1 -= 1;
             case BOTTOM -> y1 += 1;
