@@ -25,19 +25,20 @@ public class Room {
         y = Utillity.random(zoneY, yMax);
     }
 
-    public void generateDoors(Set<Sides> allowedSides) {
+    public void generateDoors(Set<Sides> allowedSides, boolean is_corner) {
         List<Sides> available = new ArrayList<>(allowedSides);
-
-        // сколько хотим дверей — но не больше доступных сторон
-        int doorCount = Utillity.random(Utillity.MIN_DOOR_NUMBERS, Utillity.MAX_DOOR_NUMBERS);
+        int doorCount = 0;
+        if (!is_corner) {
+            doorCount = Utillity.random(Utillity.MIN_DOOR_NUMBERS, Utillity.MAX_DOOR_NUMBERS);
+        } else {
+            doorCount = 2;
+        }
         doorCount = Math.max(0, Math.min(doorCount, available.size()));
-
         for (int i = 0; i < doorCount; i++) {
             int sideIndex = Utillity.random(0, available.size() - 1);
             Sides side = available.remove(sideIndex);
             int doorX = 0;
             int doorY = 0;
-
             switch (side) {
                 case TOP -> {
                     doorX = Utillity.random(x + 1, x + width - 2);

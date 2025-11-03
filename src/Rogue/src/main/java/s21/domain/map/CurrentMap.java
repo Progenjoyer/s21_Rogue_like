@@ -9,14 +9,6 @@ public class CurrentMap {
     private int startRoomId;
     private int endRoomId;
 
-    public int getStartRoomId() {
-        return startRoomId;
-    }
-
-    public int getEndRoomId() {
-        return endRoomId;
-    }
-
     public void generateStartEndRoom() {
         if (rooms.isEmpty()) return;
         List<Integer> ids = new ArrayList<>(rooms.keySet());
@@ -25,6 +17,15 @@ public class CurrentMap {
             endRoomId = ids.get(Utillity.random(0, ids.size() - 1));
         } while (endRoomId == startRoomId);
         //Field.markStartEndRooms(rooms.get(startRoomId), rooms.get(endRoomId));
+    }
+
+    private boolean areDoorsFacingEachOther(Door a, Door b) {
+        return switch (a.getSide()) {
+            case LEFT -> b.getSide() == Sides.RIGHT;
+            case RIGHT -> b.getSide() == Sides.LEFT;
+            case TOP -> b.getSide() == Sides.BOTTOM;
+            case BOTTOM -> b.getSide() == Sides.TOP;
+        };
     }
 
     private int findRoomByDoor(int x, int y) {
@@ -38,10 +39,6 @@ public class CurrentMap {
         return -1;
     }
 
-    public List<List<int[]>> getCorridors() {
-        return corridors;
-    }
-
     public void generateRooms() {
         Field.initGame();
         int roomId = 0;
@@ -53,11 +50,18 @@ public class CurrentMap {
                 Room room = new Room();
                 room.generateRoom(zoneX, zoneY, Utillity.ZONE_WIDTH, Utillity.ZONE_HEIGHT);
                 Set<Sides> allowedSides = getAllowedDoorSides(roomId);
-                room.generateDoors(allowedSides);
+                room.generateDoors(allowedSides, isCornerRoom(roomId));
                 rooms.put(roomId++, room);
                 Field.addRoomToField(room);
             }
         }
+    }
+
+    private boolean isCornerRoom(int roomId) {
+        return switch (roomId) {
+            case 0, 2, 6, 8 -> true;
+            default -> false;
+        };
     }
 
     private Set<Sides> getAllowedDoorSides(int roomId) {
@@ -75,17 +79,77 @@ public class CurrentMap {
         return allowed;
     }
 
-    // тут же тоже надо опредлять fromdoor откуда и мб давать в carvecorridor
     public void generateRoads() {
-        for (int key = 0; key < rooms.size(); key++) {
-            Room room = rooms.get(key);
+        for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
+            int roomKey = entry.getKey();
+            Room room = entry.getValue();
+
+            Map.Entry<Integer, Map.Entry<Door, Door>> target = findTargetDoor(roomKey, room);
+            if (target == null) continue;
+
+            int neighborKey = target.getKey();
+            Door fromDoor = target.getValue().getKey();
+            Door toDoor = target.getValue().getValue();
+
+            carveCorridorBetween(fromDoor, toDoor);
+
+            System.out.printf(
+                    "Corridor from room %d (%s) → room %d (%s)%n",
+                    roomKey, fromDoor.getSide(), neighborKey, toDoor.getSide()
+            );
+        }
+    }
+
+
+    private Map.Entry<Integer, Map.Entry<Door, Door>> findTargetDoor(int roomKey, Room room) {
+        int bestNeighbor = -1;
+        Door bestFrom = null;
+        Door bestTo = null;
+        int bestDist = Integer.MAX_VALUE;
+        for (int neighborKey : getNeighbors(roomKey)) {
+            if (checkConnection(roomKey, neighborKey)) continue;
+            Room neighbor = rooms.get(neighborKey);
             for (Door fromDoor : room.doors) {
-                Map.Entry<Integer, Door> target = findTargetDoor(key, fromDoor);
-                if (target == null) continue;
-                Door neighborDoor = target.getValue();
-                carveCorridorBetween(fromDoor, neighborDoor);
+                if (fromDoor.getStatus() == Door.Status.CONNECTED) continue;
+                for (Door toDoor : neighbor.doors) {
+                    if (toDoor.getStatus() == Door.Status.CONNECTED) continue;
+                    if (!areDoorsFacingEachOther(fromDoor, toDoor)) continue;
+                    int dist = Utillity.manhattan(fromDoor.x, fromDoor.y, toDoor.x, toDoor.y);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestNeighbor = neighborKey;
+                        bestFrom = fromDoor;
+                        bestTo = toDoor;
+                    }
+                }
             }
         }
+        if (bestNeighbor == -1) return null;
+        addConnection(roomKey, bestNeighbor);
+        bestFrom.setStatus(Door.Status.CONNECTED);
+        bestTo.setStatus(Door.Status.CONNECTED);
+        return new AbstractMap.SimpleEntry<>(
+                bestNeighbor,
+                new AbstractMap.SimpleEntry<>(bestFrom, bestTo)
+        );
+    }
+
+
+    public List<Integer> getNeighbors(int key) {
+        List<Integer> neighbors = new ArrayList<>();
+        if (key % 3 != 0) neighbors.add(key - 1); // слева
+        if (key % 3 != 2) neighbors.add(key + 1); // справа
+        if (key >= 3) neighbors.add(key - 3);     // сверху
+        if (key <= 5) neighbors.add(key + 3);     // снизу
+        return neighbors;
+    }
+
+    private int uniqueKey(int a, int b) {
+        return Math.min(a, b) * 100 + Math.max(a, b);
+    }
+
+    private boolean checkConnection(int a, int b) {
+        return connections.contains(uniqueKey(a, b));
     }
 
     private void carveCorridorBetween(Door fromDoor, Door toDoor) {
@@ -145,63 +209,123 @@ public class CurrentMap {
         }
     }
 
+    private void carveCorridorSmart(Door fromDoor, Door toDoor, Room fromRoom, Room toRoom) {
+        boolean facing = areDoorsFacingEachOther(fromDoor, toDoor);
+        System.out.printf("Build corridor %s → %s | facing=%s%n",
+                fromDoor.getSide(), toDoor.getSide(), facing);
+
+        if (facing) {
+            carveCorridorBetween(fromDoor, toDoor);
+        } else {
+            carveCorridorAroundRoom(fromDoor, toDoor, fromRoom, toRoom);
+        }
+    }
 
 
-    private Map.Entry<Integer, Door> findTargetDoor(int roomKey, Door fromDoor) {
-        boolean fromIsHorizontal = (fromDoor.getSide() == Sides.LEFT || fromDoor.getSide() == Sides.RIGHT);
-        int bestNeighbor = -1;
-        Door bestDoor = null;
-        int bestDist = Integer.MAX_VALUE;
-        List<Integer> neighbors = getNeighbors(roomKey);
-        for (int neighborKey : neighbors) {
-            if (checkConnection(roomKey, neighborKey)) continue;
+    private void carveCorridorAroundRoom(Door fromDoor, Door toDoor, Room fromRoom, Room toRoom) {
+        List<int[]> path = new ArrayList<>();
 
-            Room neighborRoom = rooms.get(neighborKey);
+        int startX = fromDoor.x;
+        int startY = fromDoor.y;
+        int endX = toDoor.x;
+        int endY = toDoor.y;
 
-            Door nearestSameOrient = null;
-            int nearestDist = Integer.MAX_VALUE;
+        // выход из комнаты (отступ на 1 клетку наружу)
+        switch (fromDoor.getSide()) {
+            case TOP -> startY -= 1;
+            case BOTTOM -> startY += 1;
+            case LEFT -> startX -= 1;
+            case RIGHT -> startX += 1;
+        }
+        switch (toDoor.getSide()) {
+            case TOP -> endY -= 1;
+            case BOTTOM -> endY += 1;
+            case LEFT -> endX -= 1;
+            case RIGHT -> endX += 1;
+        }
 
-            for (Door d : neighborRoom.doors) {
-                boolean dIsHorizontal = (d.getSide() == Sides.LEFT || d.getSide() == Sides.RIGHT);
-                if (dIsHorizontal != fromIsHorizontal) continue; // не той ориентации — пропускаем
+        path.add(new int[]{startX, startY});
 
-                int dist = Utillity.manhattan(fromDoor.x, fromDoor.y, d.x, d.y);
-                if (dist < nearestDist) {
-                    nearestDist = dist;
-                    nearestSameOrient = d;
-                }
+        // 🔥 Теперь логика обхода
+        // Определяем направление комнат
+        boolean sameRow = (fromRoom.y == toRoom.y);
+        boolean sameCol = (fromRoom.x == toRoom.x);
+
+        if (sameRow) {
+            // комнаты расположены горизонтально
+            int midY;
+            // обходим сверху или снизу — выбираем свободную сторону
+            if (startY > fromRoom.y + fromRoom.height / 2) {
+                // идём под комнатами
+                midY = Math.max(fromRoom.y + fromRoom.height, toRoom.y + toRoom.height) + 1;
+            } else {
+                // идём над комнатами
+                midY = Math.min(fromRoom.y, toRoom.y) - 1;
             }
 
-            // если у этого соседа нет двери нужной ориентации — пропускаем его
-            if (nearestSameOrient == null) continue;
+            // шаг 1 — горизонтально от первой двери
+            while (startX != endX) {
+                startX += (endX > startX) ? 1 : -1;
+                path.add(new int[]{startX, startY});
+            }
 
-            // иначе рассматриваем найденную ориентированную дверь как кандидат
-            if (nearestDist < bestDist) {
-                bestDist = nearestDist;
-                bestNeighbor = neighborKey;
-                bestDoor = nearestSameOrient;
+            // шаг 2 — вверх или вниз до обходной линии
+            while (startY != midY) {
+                startY += (midY > startY) ? 1 : -1;
+                path.add(new int[]{startX, startY});
+            }
+
+            // шаг 3 — горизонтально к целевой двери
+            while (startX != endX) {
+                startX += (endX > startX) ? 1 : -1;
+                path.add(new int[]{startX, startY});
+            }
+
+            // шаг 4 — поднимаемся или опускаемся к двери
+            while (startY != endY) {
+                startY += (endY > startY) ? 1 : -1;
+                path.add(new int[]{startX, startY});
+            }
+
+        } else if (sameCol) {
+            // комнаты вертикально друг над другом
+            int midX;
+            if (startX > fromRoom.x + fromRoom.width / 2) {
+                // обходим справа
+                midX = Math.max(fromRoom.x + fromRoom.width, toRoom.x + toRoom.width) + 1;
+            } else {
+                // обходим слева
+                midX = Math.min(fromRoom.x, toRoom.x) - 1;
+            }
+
+            while (startY != endY) {
+                startY += (endY > startY) ? 1 : -1;
+                path.add(new int[]{startX, startY});
+            }
+
+            while (startX != midX) {
+                startX += (midX > startX) ? 1 : -1;
+                path.add(new int[]{startX, startY});
+            }
+
+            while (startY != endY) {
+                startY += (endY > startY) ? 1 : -1;
+                path.add(new int[]{startX, startY});
+            }
+
+            while (startX != endX) {
+                startX += (endX > startX) ? 1 : -1;
+                path.add(new int[]{startX, startY});
             }
         }
 
-        if (bestNeighbor == -1) return null;
-        return new AbstractMap.SimpleEntry<>(bestNeighbor, bestDoor);
-    }
+        // Сохраняем и рисуем
+        corridors.add(path);
+        Field.addCorridor(path);
 
-    public List<Integer> getNeighbors(int key) {
-        List<Integer> neighbors = new ArrayList<>();
-        if (key % 3 != 0) neighbors.add(key - 1); // слева
-        if (key % 3 != 2) neighbors.add(key + 1); // справа
-        if (key >= 3) neighbors.add(key - 3);     // сверху
-        if (key <= 5) neighbors.add(key + 3);     // снизу
-        return neighbors;
-    }
-
-    private int uniqueKey(int a, int b) {
-        return Math.min(a, b) * 100 + Math.max(a, b);
-    }
-
-    private boolean checkConnection(int a, int b) {
-        return connections.contains(uniqueKey(a, b));
+        int roomA = findRoomByDoor(fromDoor.x, fromDoor.y);
+        int roomB = findRoomByDoor(toDoor.x, toDoor.y);
+        if (roomA != -1 && roomB != -1) addConnection(roomA, roomB);
     }
 
     private void addConnection(int a, int b) {
@@ -210,5 +334,17 @@ public class CurrentMap {
 
     public Map<Integer, Room> getRooms() {
         return rooms;
+    }
+
+    public List<List<int[]>> getCorridors() {
+        return corridors;
+    }
+
+    public int getStartRoomId() {
+        return startRoomId;
+    }
+
+    public int getEndRoomId() {
+        return endRoomId;
     }
 }

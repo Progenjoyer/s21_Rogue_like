@@ -25,12 +25,9 @@ public class Field {
     }
 
     public static void addCorridor(List<int[]> path) {
-
         for (int[] point : path) {
             int x = point[0];
             int y = point[1];
-
-            // чтобы не затирать двери, если путь начинается/заканчивается на них
             if (field[y][x] != CellTypes.DOOR) {
                 field[y][x] = CellTypes.ROAD;
             }
