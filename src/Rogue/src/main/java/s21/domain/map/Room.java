@@ -13,16 +13,16 @@ public class Room {
     public void generateRoom(int zoneX, int zoneY, int zoneW, int zoneH) {
         height = Utillity.random(Utillity.MIN_ROOM_HEIGHT, Utillity.MAX_ROOM_HEIGHT);
         width = Utillity.random(Utillity.MIN_ROOM_WIDTH, Utillity.MAX_ROOM_WIDTH);
-        int xMax = zoneX + zoneW - width;
-        int yMax = zoneY + zoneH - height;
+        int xMax = zoneX + zoneW - width - 1;
+        int yMax = zoneY + zoneH - height - 1;
         if (xMax < zoneX) {
             xMax = zoneX;
         }
         if (yMax < zoneY) {
             yMax = zoneY;
         }
-        x = Utillity.random(zoneX, xMax);
-        y = Utillity.random(zoneY, yMax);
+        x = Utillity.random(zoneX, xMax + 1);
+        y = Utillity.random(zoneY, yMax + 1);
     }
 
     public void generateDoors(Set<Sides> allowedSides, boolean is_corner) {
