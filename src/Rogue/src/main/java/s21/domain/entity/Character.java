@@ -2,12 +2,10 @@ package s21.domain.entity;
 
 public abstract class Character {
 
-    private int health;  // здоровье
-    private int maxHealth;
-    private int power;  // сила
-    private int agility;  // ловкость
-    //private Position position;
-    //private Weapon currentWeapon;
+    protected int health;  // здоровье
+    protected int maxHealth;
+    protected int power;  // сила
+    protected int agility;  // ловкость
 
     public Character(int health, int maxHealth, int power, int agility) {
         this.health = health;
@@ -34,15 +32,31 @@ public abstract class Character {
         return health;
     }
 
+    public void setHealth(int health) {
+        this.health = Math.min(health, maxHealth);
+    }
+
     public int getMaxHealth() {
         return maxHealth;
+    }
+
+    public void setMaxHealth(int maxHealth) {
+        this.maxHealth = maxHealth;
     }
 
     public int getPower() {
         return power;
     }
 
+    public void setPower(int power) {
+        this.power = power;
+    }
+
     public int getAgility() {
         return agility;
+    }
+
+    public void setAgility(int agility) {
+        this.agility = agility;
     }
 }
