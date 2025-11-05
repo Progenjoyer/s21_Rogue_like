@@ -1,7 +1,6 @@
 package s21.domain.map;
 
 import java.util.*;
-import java.util.Arrays;
 
 public class CurrentMap {
     private final Map<Integer, Room> rooms = new HashMap<>();
@@ -90,14 +89,17 @@ public class CurrentMap {
 
                 if (target == null) {
                     target = findTargetDoorSimple(roomKey, room);
-                    if (target == null) break; // ✅ выхода нет -> следующая комната
+                    if (target == null) break;
                 }
 
                 int neighborKey = target.getKey();
                 Door fromDoor = target.getValue().getKey();
                 Door toDoor = target.getValue().getValue();
 
-                carveCorridorSmart(fromDoor, toDoor, room, rooms.get(neighborKey));
+                boolean facing = areDoorsFacingEachOther(fromDoor, toDoor);
+                System.out.printf("Build corridor %s → %s | facing=%s%n",
+                        fromDoor.getSide(), toDoor.getSide(), facing);
+                carveCorridorPath(fromDoor, toDoor, facing);
 
                 System.out.printf(
                         "Corridor from room %d (%s) → room %d (%s)%n",
@@ -142,10 +144,6 @@ public class CurrentMap {
         );
     }
 
-    /**
-     * Простая версия: находит первую соседнюю UNUSED дверь и возвращает пару (neighborKey, (fromDoor,toDoor)).
-     * Не ищет facing, не выбирает по расстоянию — берёт первую попавшуюся свободную пару.
-     */
     private Map.Entry<Integer, Map.Entry<Door, Door>> findTargetDoorSimple(int roomKey, Room room) {
         for (int neighborKey : getNeighbors(roomKey)) {
             if (checkConnection(roomKey, neighborKey)) continue;
@@ -167,7 +165,6 @@ public class CurrentMap {
         return null;
     }
 
-
     public List<Integer> getNeighbors(int key) {
         List<Integer> neighbors = new ArrayList<>();
         if (key % 3 != 0) neighbors.add(key - 1); // слева
@@ -175,6 +172,10 @@ public class CurrentMap {
         if (key >= 3) neighbors.add(key - 3);     // сверху
         if (key <= 5) neighbors.add(key + 3);     // снизу
         return neighbors;
+    }
+
+    private boolean isVertical(int roomA, int roomB) {
+        return Math.abs(roomA - roomB) == 3;
     }
 
     private int uniqueKey(int a, int b) {
@@ -185,50 +186,69 @@ public class CurrentMap {
         return connections.contains(uniqueKey(a, b));
     }
 
-    private void carveCorridorBetween(Door fromDoor, Door toDoor) {
-        int x1 = fromDoor.x;
-        int y1 = fromDoor.y;
-        int x2 = toDoor.x;
-        int y2 = toDoor.y;
-        switch (fromDoor.getSide()) {
-            case TOP -> y1 -= 1;
-            case BOTTOM -> y1 += 1;
-            case LEFT -> x1 -= 1;
-            case RIGHT -> x1 += 1;
+    private boolean checkStep(int x, int y) {
+        try {
+            return Field.getCell(x, y) != CellTypes.ROOM; // true = можно идти
+        } catch (Exception e) {
+            return false;
         }
+    }
 
-        switch (toDoor.getSide()) {
-            case TOP -> y2 -= 1;
-            case BOTTOM -> y2 += 1;
-            case LEFT -> x2 -= 1;
-            case RIGHT -> x2 += 1;
+    private boolean isRoomNear(int x, int y) {
+        int[][] dirs = {{1,0}, {-1,0}, {0,1}, {0,-1}};
+        for (int[] d : dirs) {
+            try {
+                if (Field.getCell(x + d[0], y + d[1]) == CellTypes.ROOM) return true;
+            } catch (Exception ignored) {}
         }
+        return false;
+    }
 
+    private void carveCorridorPath(Door fromDoor, Door toDoor, boolean facing) {
         List<int[]> path = new ArrayList<>();
-        boolean horizontalFirst = Utillity.random(0, 1) == 0;
 
-        int cx = x1;
-        int cy = y1;
+        int startX = fromDoor.x;
+        int startY = fromDoor.y;
+        int endX = toDoor.x;
+        int endY = toDoor.y;
+
+        // 🚪 шаг за дверь из первой комнаты
+        switch (fromDoor.getSide()) {
+            case TOP -> startY -= 1;
+            case BOTTOM -> startY += 1;
+            case LEFT -> startX -= 1;
+            case RIGHT -> startX += 1;
+        }
+
+        // 🚪 точка перед входом во вторую комнату
+        switch (toDoor.getSide()) {
+            case TOP -> endY -= 1;
+            case BOTTOM -> endY += 1;
+            case LEFT -> endX -= 1;
+            case RIGHT -> endX += 1;
+        }
+
+        int cx = startX;
+        int cy = startY;
         path.add(new int[]{cx, cy});
 
-        if (horizontalFirst) {
-            while (cx != x2) {
-                cx += (x2 > cx) ? 1 : -1;
+        if (facing) {
+            // 🟢 Простое соединение — прямая линия
+            while (cx != endX) {
+                cx += (endX > cx) ? 1 : -1;
                 path.add(new int[]{cx, cy});
             }
-            while (cy != y2) {
-                cy += (y2 > cy) ? 1 : -1;
+            while (cy != endY) {
+                cy += (endY > cy) ? 1 : -1;
                 path.add(new int[]{cx, cy});
             }
         } else {
-            while (cy != y2) {
-                cy += (y2 > cy) ? 1 : -1;
-                path.add(new int[]{cx, cy});
-            }
-            while (cx != x2) {
-                cx += (x2 > cx) ? 1 : -1;
-                path.add(new int[]{cx, cy});
-            }
+            // 🔵 Сложное соединение — обход комнат
+            boolean vertical = isVertical(findRoomByDoor(fromDoor.x, fromDoor.y), findRoomByDoor(toDoor.x, toDoor.y));
+            boolean reverseOrder = (fromDoor.getSide() == toDoor.getSide());
+
+            if (vertical) move(path, cx, cy, endX, endY, !reverseOrder);
+            else move(path, cx, cy, endX, endY, reverseOrder);
         }
 
         // Сохраняем и отрисовываем
@@ -237,104 +257,60 @@ public class CurrentMap {
 
         int roomA = findRoomByDoor(fromDoor.x, fromDoor.y);
         int roomB = findRoomByDoor(toDoor.x, toDoor.y);
-        if (roomA != -1 && roomB != -1) {
-            addConnection(roomA, roomB);
-        }
-    }
-
-    private void carveCorridorSmart(Door fromDoor, Door toDoor, Room fromRoom, Room toRoom) {
-        boolean facing = areDoorsFacingEachOther(fromDoor, toDoor);
-        System.out.printf("Build corridor %s → %s | facing=%s%n",
-                fromDoor.getSide(), toDoor.getSide(), facing);
-
-        if (facing) {
-            carveCorridorBetween(fromDoor, toDoor);
-        } else {
-            carveCorridorAroundRoom(fromDoor, toDoor, fromRoom, toRoom);
-        }
-    }
-
-    private void carveCorridorAroundRoom(Door fromDoor, Door toDoor, Room fromRoom, Room toRoom) {
-        List<int[]> path = new ArrayList<>();
-
-        int startX = fromDoor.x;
-        int startY = fromDoor.y;
-        int endX = toDoor.x;
-        int endY = toDoor.y;
-
-        // Выход из комнаты (отступ на 1 клетку наружу)
-        switch (fromDoor.getSide()) {
-            case TOP -> startY -= 1;
-            case BOTTOM -> startY += 1;
-            case LEFT -> startX -= 1;
-            case RIGHT -> startX += 1;
-        }
-
-        switch (toDoor.getSide()) {
-            case TOP -> endY -= 1;
-            case BOTTOM -> endY += 1;
-            case LEFT -> endX -= 1;
-            case RIGHT -> endX += 1;
-        }
-
-        // Проверка начальных и конечных координат
-        System.out.printf("Initial coordinates: Start(%d, %d), End(%d, %d)%n", startX, startY, endX, endY);
-
-        // Если стартовая и конечная точка одинаковы, сразу завершить
-        if (startX == endX && startY == endY) {
-            System.out.println("Start and End are the same. No movement needed.");
-            return; // Если не нужно двигаться, выходим
-        }
-
-        path.add(new int[]{startX, startY}); // Начальная клетка
-        System.out.printf("Start: (%d, %d) → End: (%d, %d)%n", startX, startY, endX, endY);  // Отладка
-
-        // Проверим, если комнаты находятся на одной горизонтальной линии
-        if (fromRoom.y == toRoom.y) {
-            System.out.println("Rooms are on the same horizontal line.");
-            // Если комнаты расположены по горизонтали, двигаемся сначала по X
-            while (startX != endX) {
-                startX += (endX > startX) ? 1 : -1; // Двигаемся вправо или влево
-                path.add(new int[]{startX, startY}); // Добавляем каждый шаг
-                System.out.printf("Move: (%d, %d) → X-direction%n", startX, startY);  // Отладка
-            }
-
-            // Теперь двигаемся по Y
-            while (startY != endY) {
-                startY += (endY > startY) ? 1 : -1; // Двигаемся вверх или вниз
-                path.add(new int[]{startX, startY}); // Добавляем каждый шаг
-                System.out.printf("Move: (%d, %d) → Y-direction%n", startX, startY);  // Отладка
-            }
-        }
-        // Если комнаты расположены вертикально, двигаемся по Y сначала
-        else if (fromRoom.x == toRoom.x) {
-            System.out.println("Rooms are on the same vertical line.");
-            while (startY != endY) {
-                startY += (endY > startY) ? 1 : -1; // Двигаемся вверх или вниз по Y
-                path.add(new int[]{startX, startY}); // Добавляем каждый шаг
-                System.out.printf("Move: (%d, %d) → Y-direction%n", startX, startY);  // Отладка
-            }
-
-            while (startX != endX) {
-                startX += (endX > startX) ? 1 : -1; // Двигаемся вправо или влево по X
-                path.add(new int[]{startX, startY}); // Добавляем каждый шаг
-                System.out.printf("Move: (%d, %d) → X-direction%n", startX, startY);  // Отладка
-            }
-        }
-
-        // Теперь сохраняем и рисуем коридор
-        corridors.add(path);
-        // Правильный вывод пути (массивы координат)
-        for (int[] coordinates : path) {
-            System.out.println("Path: " + Arrays.toString(coordinates));  // Печать каждого шага пути
-        }
-        Field.addCorridor(path);
-
-        int roomA = findRoomByDoor(fromDoor.x, fromDoor.y);
-        int roomB = findRoomByDoor(toDoor.x, toDoor.y);
         if (roomA != -1 && roomB != -1) addConnection(roomA, roomB);
 
-        System.out.println("Corridor built successfully!");
+        System.out.printf("Corridor built: %d,%d → %d,%d | steps=%d | facing=%b%n",
+                fromDoor.x, fromDoor.y, toDoor.x, toDoor.y, path.size(), facing);
+    }
+
+    private void move(List<int[]> path, int cx, int cy, int endX, int endY, boolean firstX) {
+        boolean ignoreNearRoom = true;
+        int[] pos = new int[]{cx, cy};
+
+        if (firstX) {
+            pos = moveAxis(path, pos, endX, true, ignoreNearRoom);
+            pos = moveAxis(path, pos, endY, false, false);
+        } else {
+            pos = moveAxis(path, pos, endY, false, ignoreNearRoom);
+            pos = moveAxis(path, pos, endX, true, false);
+        }
+    }
+
+    /**
+     * Двигается по одной оси, обходя комнаты, при этом обе координаты (cx, cy)
+     * хранятся и обновляются внутри массива pos.
+     */
+    private int[] moveAxis(List<int[]> path, int[] pos, int target, boolean axisX, boolean ignoreNearRoom) {
+        int cx = pos[0];
+        int cy = pos[1];
+
+        while ((axisX ? cx : cy) != target) {
+            int step = (target > (axisX ? cx : cy)) ? 1 : -1;
+            int nextX = axisX ? cx + step : cx;
+            int nextY = axisX ? cy : cy + step;
+
+            // Пропускаем первую проверку, чтобы не обходить свою комнату
+            boolean nearRoom = !ignoreNearRoom && !checkStep(nextX, nextY);
+
+            if (nearRoom) {
+                int altStep = (target > (axisX ? cx : cy)) ? 1 : -1;
+                while (isRoomNear(cx, cy)) {
+                    if (axisX) cy += altStep;
+                    else cx += altStep;
+                    path.add(new int[]{cx, cy});
+                }
+            } else {
+                if (axisX) cx += step;
+                else cy += step;
+                path.add(new int[]{cx, cy});
+            }
+
+            ignoreNearRoom = false;
+        }
+
+        pos[0] = cx;
+        pos[1] = cy;
+        return pos;
     }
 
 

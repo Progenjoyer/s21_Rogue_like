@@ -21,8 +21,4 @@ public class Utillity {
     public static int manhattan(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
     }
-
-    public static boolean inBounds(int x, int y) {
-        return x >= 0 && y >= 0 && x < Utillity.GAME_WIDTH && y < Utillity.GAME_HEIGHT;
-    }
 }

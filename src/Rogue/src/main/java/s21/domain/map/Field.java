@@ -37,4 +37,5 @@ public class Field {
     public static CellTypes[][] getField() {
         return field;
     }
+    public static CellTypes getCell(int x, int y) { return field[y][x];}
 }
