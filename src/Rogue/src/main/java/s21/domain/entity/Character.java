@@ -14,6 +14,10 @@ public abstract class Character {
         this.agility = agility;
     }
 
+    public abstract int calculateDamage();
+
+    public abstract double calculateHitChance(Character target);
+
     public boolean isAlive() {
         return health > 0;
     }
