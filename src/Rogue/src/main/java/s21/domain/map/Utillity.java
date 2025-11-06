@@ -1,5 +1,6 @@
 package s21.domain.map;
 
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Utillity {
@@ -20,5 +21,102 @@ public class Utillity {
 
     public static int manhattan(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+    }
+
+    public static boolean isCornerRoom(int roomId) {
+        return switch (roomId) {
+            case 0, 2, 6, 8 -> true;
+            default -> false;
+        };
+    }
+
+    public static int findRoomByDoor(int x, int y, CurrentMap map) {
+        Map<Integer, Room> rooms = map.getRooms();
+        for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
+            for (Door d : entry.getValue().doors) {
+                if (d.x == x && d.y == y) return entry.getKey();
+            }
+        }
+        return -1;
+    }
+
+    public static boolean areDoorsFacingEachOther(Door a, Door b) {
+        return switch (a.getSide()) {
+            case LEFT -> b.getSide() == Sides.RIGHT;
+            case RIGHT -> b.getSide() == Sides.LEFT;
+            case TOP -> b.getSide() == Sides.BOTTOM;
+            case BOTTOM -> b.getSide() == Sides.TOP;
+        };
+    }
+
+    public static List<Integer> getNeighbors(int key) {
+        List<Integer> neighbors = new ArrayList<>();
+        if (key % 3 != 0) neighbors.add(key - 1); // слева
+        if (key % 3 != 2) neighbors.add(key + 1); // справа
+        if (key >= 3) neighbors.add(key - 3);     // сверху
+        if (key <= 5) neighbors.add(key + 3);     // снизу
+        return neighbors;
+    }
+
+    public static Set<Sides> getAllowedDoorSides(int roomId) {
+        Set<Sides> allowed = new HashSet<>();
+        List<Integer> neigh = getNeighbors(roomId);
+        for (int n : neigh) {
+            int delta = n - roomId;
+            switch (delta) {
+                case -1 -> allowed.add(Sides.LEFT);
+                case 1  -> allowed.add(Sides.RIGHT);
+                case -3 -> allowed.add(Sides.TOP);
+                case 3  -> allowed.add(Sides.BOTTOM);
+            }
+        }
+        return allowed;
+    }
+
+    public static boolean isVertical(int roomA, int roomB) {
+        return Math.abs(roomA - roomB) == 3;
+    }
+
+    public static boolean treatAsComplexEvenIfFacing(int roomKey, int neighborKey, Door fromDoor) {
+        boolean verticalNeighbors = isVertical(roomKey, neighborKey);
+        switch (fromDoor.getSide()) {
+            case LEFT, RIGHT -> {
+                if (verticalNeighbors) return true;
+            }
+            case TOP, BOTTOM -> {
+                if (!verticalNeighbors) return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean checkStep(int x, int y) {
+        try {
+            return Field.getCell(x, y) != CellTypes.ROOM && Field.getCell(x, y) != CellTypes.DOOR;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean isRoomNear(int x, int y) {
+        int[][] dirs = {{1,0}, {-1,0}, {0,1}, {0,-1}};
+        for (int[] d : dirs) {
+            try {
+                if (Field.getCell(x + d[0], y + d[1]) == CellTypes.ROOM) return true;
+                if (Field.getCell(x + d[0], y + d[1]) == CellTypes.DOOR) return true;
+            } catch (Exception ignored) {}
+        }
+        return false;
+    }
+
+    public static int[] offsetBySide(Door door) {
+        int dx = 0, dy = 0;
+        switch (door.getSide()) {
+            case LEFT -> dx = -1;
+            case RIGHT -> dx = 1;
+            case TOP -> dy = -1;
+            case BOTTOM -> dy = 1;
+        }
+        return new int[]{door.x + dx, door.y + dy};
     }
 }
