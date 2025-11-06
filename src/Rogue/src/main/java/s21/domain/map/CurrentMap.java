@@ -23,89 +23,67 @@ public class CurrentMap {
             }
         }
     }
-
     public void generateRoads() {
         for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
             int roomKey = entry.getKey();
             Room room = entry.getValue();
-            while (true) {
-                Map.Entry<Integer, Map.Entry<Door, Door>> target = findTargetDoor(roomKey, room);
-                if (target == null) {
-                    target = findTargetDoorSimple(roomKey, room);
-                    if (target == null) break;
-                }
-                int neighborKey = target.getKey();
-                Door fromDoor = target.getValue().getKey();
-                Door toDoor = target.getValue().getValue();
-                boolean facing = Utillity.areDoorsFacingEachOther(fromDoor, toDoor);
-                if (facing && Utillity.treatAsComplexEvenIfFacing(roomKey, neighborKey, fromDoor)) {
-                    facing = false;
-                }
-                System.out.printf("Build corridor %s → %s | facing=%s%n",
-                        fromDoor.getSide(), toDoor.getSide(), facing);
-                carveCorridorPath(fromDoor, toDoor, facing);
-                System.out.printf(
-                        "Corridor from room %d (%s) → room %d (%s)%n",
-                        roomKey, fromDoor.getSide(), neighborKey, toDoor.getSide()
-                );
-            }
-        }
-    }
-
-    private Map.Entry<Integer, Map.Entry<Door, Door>> findTargetDoor(int roomKey, Room room) {
-        int bestNeighbor = -1;
-        Door bestFrom = null;
-        Door bestTo = null;
-        int bestDist = Integer.MAX_VALUE;
-        for (int neighborKey : Utillity.getNeighbors(roomKey)) {
-            if (checkConnection(roomKey, neighborKey)) continue;
-            Room neighbor = rooms.get(neighborKey);
             for (Door fromDoor : room.doors) {
-                if (fromDoor.getStatus() == Door.Status.CONNECTED) continue;
-                for (Door toDoor : neighbor.doors) {
-                    if (toDoor.getStatus() == Door.Status.CONNECTED) continue;
-                    if (!Utillity.areDoorsFacingEachOther(fromDoor, toDoor)) continue;
-                    int dist = Utillity.manhattan(fromDoor.x, fromDoor.y, toDoor.x, toDoor.y);
-                    if (dist < bestDist) {
-                        bestDist = dist;
-                        bestNeighbor = neighborKey;
-                        bestFrom = fromDoor;
-                        bestTo = toDoor;
+                Map.Entry<Integer, Door> target = findTargetDoor(roomKey, fromDoor, true); // true = искать только facing
+                if (target != null) {
+                    int neighborKey = target.getKey();
+                    Door toDoor = target.getValue();
+                    boolean facing = Utillity.areDoorsFacingEachOther(fromDoor, toDoor);
+                    if (facing && Utillity.treatAsComplexEvenIfFacing(roomKey, neighborKey, fromDoor)) {
+                        facing = false;
                     }
+                    carveCorridorPath(fromDoor, toDoor, facing);
                 }
             }
         }
-        if (bestNeighbor == -1) return null;
-        addConnection(roomKey, bestNeighbor);
-        bestFrom.setStatus(Door.Status.CONNECTED);
-        bestTo.setStatus(Door.Status.CONNECTED);
-        return new AbstractMap.SimpleEntry<>(
-                bestNeighbor,
-                new AbstractMap.SimpleEntry<>(bestFrom, bestTo)
-        );
+
+        for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
+            int roomKey = entry.getKey();
+            Room room = entry.getValue();
+            for (Door fromDoor : room.doors) {
+                Map.Entry<Integer, Door> target = findTargetDoor(roomKey, fromDoor, false); // false = искать любых
+                if (target != null) {
+                    Door toDoor = target.getValue();
+                    carveCorridorPath(fromDoor, toDoor, false);
+                }
+            }
+        }
     }
 
-    private Map.Entry<Integer, Map.Entry<Door, Door>> findTargetDoorSimple(int roomKey, Room room) {
+    private Map.Entry<Integer, Door> findTargetDoor(int roomKey, Door fromDoor, boolean onlyFacing) {
+        if (fromDoor.getStatus() == Door.Status.CONNECTED) {
+            return null;
+        }
+
         for (int neighborKey : Utillity.getNeighbors(roomKey)) {
             if (checkConnection(roomKey, neighborKey)) continue;
             Room neighbor = rooms.get(neighborKey);
-            for (Door fromDoor : room.doors) {
-                if (fromDoor.getStatus() == Door.Status.CONNECTED) continue;
-                for (Door toDoor : neighbor.doors) {
-                    if (toDoor.getStatus() == Door.Status.CONNECTED) continue;
+            for (Door toDoor : neighbor.doors) {
+                if (toDoor.getStatus() == Door.Status.CONNECTED) continue;
+
+                if (onlyFacing) {
+                    if (Utillity.areDoorsFacingEachOther(fromDoor, toDoor)) {
+                        // Нашли подходящую facing дверь
+                        addConnection(roomKey, neighborKey);
+                        fromDoor.setStatus(Door.Status.CONNECTED);
+                        toDoor.setStatus(Door.Status.CONNECTED);
+                        return new AbstractMap.SimpleEntry<>(neighborKey, toDoor);
+                    }
+                } else {
+                    // Ищем любую дверь, не только facing
                     addConnection(roomKey, neighborKey);
                     fromDoor.setStatus(Door.Status.CONNECTED);
                     toDoor.setStatus(Door.Status.CONNECTED);
-                    return new AbstractMap.SimpleEntry<>(
-                            neighborKey,
-                            new AbstractMap.SimpleEntry<>(fromDoor, toDoor)
-                    );
+                    return new AbstractMap.SimpleEntry<>(neighborKey, toDoor);
                 }
             }
         }
-        return null;
+        return null; // Не найдено подходящей двери
     }
-
     private int uniqueKey(int a, int b) {
         return Math.min(a, b) * 100 + Math.max(a, b);
     }

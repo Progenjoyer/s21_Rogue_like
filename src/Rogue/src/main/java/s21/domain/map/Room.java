@@ -58,6 +58,4 @@ public class Room {
             doors.add(new Door(doorX, doorY, side));
         }
     }
-
-
 }
