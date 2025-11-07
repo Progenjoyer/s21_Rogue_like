@@ -52,6 +52,17 @@ public class CurrentMap {
                 }
             }
         }
+        // сделать надо чтобы находилась
+        for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
+            int roomKey = entry.getKey();
+            Room room = entry.getValue();
+            for (Door fromDoor : room.doors) {
+                if (fromDoor.getStatus() != Door.Status.CONNECTED) {
+                    connectDoorToNearestCorridor(fromDoor);
+                }
+            }
+        }
+
     }
 
     private Map.Entry<Integer, Door> findTargetDoor(int roomKey, Door fromDoor, boolean onlyFacing) {
@@ -128,6 +139,59 @@ public class CurrentMap {
         System.out.printf("Corridor built: %d,%d → %d,%d | steps=%d | facing=%b%n",
                 fromDoor.x, fromDoor.y, toDoor.x, toDoor.y, path.size(), facing);
     }
+
+    // комментарии не забудь рештиь
+    public void connectDoorToNearestCorridor(Door door) {
+        int[] start = Utillity.offsetBySide(door);
+        int sx = start[0];
+        int sy = start[1];
+
+        int bestDist = Integer.MAX_VALUE;
+        int bestX = -1, bestY = -1;
+
+        // ищем ближайшую точку коридора
+        for (List<int[]> corridor : corridors) {
+            for (int[] p : corridor) {
+                int dist = Utillity.manhattan(sx, sy, p[0], p[1]);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestX = p[0];
+                    bestY = p[1];
+                }
+            }
+        }
+
+        if (bestX == -1) {
+            System.out.printf("No existing corridor found to connect door at (%d, %d)%n", door.x, door.y);
+            return; // Не удалось соединить
+        }
+
+        List<int[]> path = new ArrayList<>();
+        path.add(new int[]{sx, sy});
+
+        int cx = sx;
+        int cy = sy;
+
+        // Простой L-образный путь: сначала X, потом Y
+        while (cx != bestX) {
+            cx += (bestX > cx) ? 1 : -1;
+            path.add(new int[]{cx, cy});
+        }
+        while (cy != bestY) {
+            cy += (bestY > cy) ? 1 : -1;
+            path.add(new int[]{cx, cy});
+        }
+
+        door.setStatus(Door.Status.CONNECTED);
+        corridors.add(path);
+        Field.addCorridor(path);
+
+        System.out.printf(
+                "Attached door %d,%d → nearest corridor point %d,%d | steps=%d%n",
+                door.x, door.y, bestX, bestY, path.size()
+        );
+    }
+
 
     private void move(List<int[]> path, int cx, int cy, int endX, int endY, boolean sameDir) {
         while (cx != endX && cy != endY) {
