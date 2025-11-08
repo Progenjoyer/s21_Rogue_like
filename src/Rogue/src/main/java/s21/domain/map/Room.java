@@ -25,7 +25,7 @@ public class Room {
 
     public void generateDoors(Set<Sides> allowedSides, boolean is_corner) {
         List<Sides> available = new ArrayList<>(allowedSides);
-        int doorCount = 0;
+        int doorCount;
         if (!is_corner) {
             doorCount = Utillity.random(Utillity.MIN_DOOR_NUMBERS, Utillity.MAX_DOOR_NUMBERS);
         } else {

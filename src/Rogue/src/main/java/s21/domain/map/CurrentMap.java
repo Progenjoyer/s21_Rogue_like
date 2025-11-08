@@ -140,57 +140,46 @@ public class CurrentMap {
                 fromDoor.x, fromDoor.y, toDoor.x, toDoor.y, path.size(), facing);
     }
 
-    // комментарии не забудь рештиь
     public void connectDoorToNearestCorridor(Door door) {
+        int doorCol = Math.min(Utillity.ZONE_WIDTH * 3 - 1, Math.max(0, door.x)) / Utillity.ZONE_WIDTH;
+        int doorRow = Math.min(Utillity.ZONE_HEIGHT * 3 - 1, Math.max(0, door.y)) / Utillity.ZONE_HEIGHT;
+        int doorZone = doorRow * 3 + doorCol;
         int[] start = Utillity.offsetBySide(door);
         int sx = start[0];
         int sy = start[1];
 
         int bestDist = Integer.MAX_VALUE;
         int bestX = -1, bestY = -1;
-
-        // ищем ближайшую точку коридора
         for (List<int[]> corridor : corridors) {
             for (int[] p : corridor) {
-                int dist = Utillity.manhattan(sx, sy, p[0], p[1]);
+                int px = p[0], py = p[1];
+                int col = Math.min(Utillity.ZONE_WIDTH * 3 - 1, Math.max(0, px)) / Utillity.ZONE_WIDTH;
+                int row = Math.min(Utillity.ZONE_HEIGHT * 3 - 1, Math.max(0, py)) / Utillity.ZONE_HEIGHT;
+                int zone = row * 3 + col;
+                if (zone == doorZone) continue;
+                int dist = Utillity.manhattan(sx, sy, px, py);
                 if (dist < bestDist) {
                     bestDist = dist;
-                    bestX = p[0];
-                    bestY = p[1];
+                    bestX = px;
+                    bestY = py;
                 }
             }
         }
-
-        if (bestX == -1) {
-            System.out.printf("No existing corridor found to connect door at (%d, %d)%n", door.x, door.y);
-            return; // Не удалось соединить
-        }
-
         List<int[]> path = new ArrayList<>();
         path.add(new int[]{sx, sy});
-
-        int cx = sx;
-        int cy = sy;
-
-        // Простой L-образный путь: сначала X, потом Y
-        while (cx != bestX) {
-            cx += (bestX > cx) ? 1 : -1;
-            path.add(new int[]{cx, cy});
-        }
-        while (cy != bestY) {
-            cy += (bestY > cy) ? 1 : -1;
-            path.add(new int[]{cx, cy});
-        }
-
+        int roomKey = Utillity.findRoomByDoor(door.x, door.y, this);
+        Sides currentSide = door.getSide();
+        System.out.printf("Door at (%d,%d) belongs to room #%d, side=%s%n",
+                door.x, door.y, roomKey, currentSide);
+        System.out.printf("sx sy %d, %d - betsX bestY %d %d%n", sx, sy, bestDist, bestX);
+        move(path, sx, sy, bestX, bestY, true);
         door.setStatus(Door.Status.CONNECTED);
         corridors.add(path);
         Field.addCorridor(path);
-
-        System.out.printf(
-                "Attached door %d,%d → nearest corridor point %d,%d | steps=%d%n",
-                door.x, door.y, bestX, bestY, path.size()
-        );
+        System.out.printf("Attached door %d,%d → corridor point %d,%d | steps=%d | fromZone=%d%n",
+                door.x, door.y, bestX, bestY, path.size(), doorZone);
     }
+
 
 
     private void move(List<int[]> path, int cx, int cy, int endX, int endY, boolean sameDir) {
