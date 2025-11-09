@@ -6,12 +6,14 @@ public abstract class Character {
     protected int maxHealth;
     protected int power;  // сила
     protected int agility;  // ловкость
+    protected Position position;
 
-    public Character(int health, int maxHealth, int power, int agility) {
+    public Character(int health, int maxHealth, int power, int agility, Position position) {
         this.health = health;
         this.maxHealth = maxHealth;
         this.power = power;
         this.agility = agility;
+        this.position = position;
     }
 
     public abstract int calculateDamage();
@@ -63,4 +65,14 @@ public abstract class Character {
     public void setAgility(int agility) {
         this.agility = agility;
     }
+
+    public Position getPosition() {
+        return position;
+    }
+
+    public void setPosition(Position position) {
+        this.position = position;
+    }
+
+    public abstract String getDisplaySymbol();
 }

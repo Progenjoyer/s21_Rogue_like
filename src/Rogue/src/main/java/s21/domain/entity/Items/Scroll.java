@@ -1,11 +1,13 @@
 package s21.domain.entity.Items;
 
 import s21.domain.entity.Player;
+import s21.domain.entity.Position;
 
 public class Scroll extends Item {
 
-    public Scroll(int value) {
-        super(ItemType.SCROLL, value);
+    public Scroll(int value, Position position) {
+
+        super(ItemType.SCROLL, value, position);
     }
 
     @Override
