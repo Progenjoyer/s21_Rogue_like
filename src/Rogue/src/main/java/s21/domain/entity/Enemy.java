@@ -7,8 +7,8 @@ public class Enemy extends Character {
     private EnemyType type; // тип врага
     private int hostility;  // враждебность
 
-    public Enemy(EnemyType type, int health, int maxHealth, int power, int agility, int hostility) {
-        super(health, maxHealth, power, agility);
+    public Enemy(EnemyType type, int health, int maxHealth, int power, int agility, int hostility, Position position) {
+        super(health, maxHealth, power, agility, position);
         this.type = type;
         this.hostility = hostility;
     }
@@ -55,5 +55,17 @@ public class Enemy extends Character {
 
     public int getHostility() {
         return hostility;
+    }
+
+    @Override
+    public String getDisplaySymbol() {
+        switch (type) {
+            case ZOMBIE: return "Z";
+            case VAMPIRE: return "V";
+            case GHOST: return "G";
+            case OGRE: return "O";
+            case SNAKE: return "S";
+            default: return "E";
+        }
     }
 }

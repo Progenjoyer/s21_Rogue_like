@@ -1,6 +1,7 @@
 package s21.domain.entity.Items;
 
 import s21.domain.entity.Player;
+import s21.domain.entity.Position;
 
 public abstract class Item {
 
@@ -12,12 +13,14 @@ public abstract class Item {
         WEAPON    // Оружие
     }
 
-    private ItemType type;
-    private int value;
+    protected ItemType type;
+    protected int value;
+    protected Position position;
 
-    public Item(ItemType type, int value) {
+    public Item(ItemType type, int value, Position position) {
         this.type = type;
         this.value = value;
+        this.position = position;
     }
 
     public ItemType getType() {
@@ -26,6 +29,14 @@ public abstract class Item {
 
     public int getValue() {
         return value;
+    }
+
+    public Position getPosition() {
+        return position;
+    }
+
+    public void setPosition(Position position) {
+        this.position = position;
     }
 
     public abstract void useItem(Player player);

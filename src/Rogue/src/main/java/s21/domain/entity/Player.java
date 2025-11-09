@@ -7,8 +7,8 @@ public class Player extends Character {
     private Weapon currentWeapon;
     private Backpack backpack;
 
-    public Player(int health, int maxHealth, int power, int agility) {
-        super(health, maxHealth, power, agility);
+    public Player(int health, int maxHealth, int power, int agility, Position position) {
+        super(health, maxHealth, power, agility, position);
         this.backpack = new Backpack();
     }
 
@@ -49,5 +49,10 @@ public class Player extends Character {
 
     public void setCurrentWeapon(Weapon currentWeapon) {
         this.currentWeapon = currentWeapon;
+    }
+
+    @Override
+    public String getDisplaySymbol() {
+        return "@";
     }
 }
