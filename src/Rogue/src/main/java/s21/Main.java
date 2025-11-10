@@ -8,9 +8,12 @@ import s21.domain.map.Utillity;
 public class Main {
     public static void main(String[] args) {
         CurrentMap map = new CurrentMap();
+
         map.generateRooms();
         map.generateRoads();
-        CellTypes[][] field = Field.getField();
+        map.generateStartEndRoom();
+        Field currentField = map.getFieldObject();
+        CellTypes[][] field = currentField.getField();
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
             for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
                 switch (field[y][x]) {

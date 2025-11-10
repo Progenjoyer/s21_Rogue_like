@@ -5,5 +5,6 @@ public enum CellTypes {
     WALL,
     ROOM,
     ROAD,
-    DOOR
+    DOOR,
+    PERSON
 }

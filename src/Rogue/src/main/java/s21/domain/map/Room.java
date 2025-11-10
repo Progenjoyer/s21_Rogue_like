@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.Set;
 
 public class Room {
-    public int x, y;
-    public int width;
-    public int height;
-    public List<Door> doors = new ArrayList<>();
+    private int x, y;
+    private int width;
+    private int height;
+    private boolean startRoom;
+    private boolean endRoom;
+    private List<Door> doors = new ArrayList<>();
 
     public void generateRoom(int zoneX, int zoneY, int zoneW, int zoneH) {
         height = Utillity.random(Utillity.MIN_ROOM_HEIGHT, Utillity.MAX_ROOM_HEIGHT);
@@ -57,5 +59,37 @@ public class Room {
             }
             doors.add(new Door(doorX, doorY, side));
         }
+    }
+
+    public int getX() {
+        return x;
+    }
+    public int getY() {
+        return y;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    public List<Door> getDoors() {
+        return doors;
+    }
+
+    public boolean getStartRoom() {
+        return startRoom;
+    }
+    public void setStartRoom(boolean startRoom) {
+        this.startRoom = startRoom;
+    }
+    public boolean getEndRoom() {
+        return endRoom;
+    }
+    public void setEndRoom(boolean endRoom) {
+        this.endRoom = endRoom;
     }
 }

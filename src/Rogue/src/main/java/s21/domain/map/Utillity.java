@@ -30,10 +30,10 @@ public class Utillity {
         };
     }
 
-    public static int findRoomByDoor(int x, int y, CurrentMap map) {
-        Map<Integer, Room> rooms = map.getRooms();
+    public static int findRoomByDoor(int x, int y, Field currentField) {
+        Map<Integer, Room> rooms = currentField.getRooms();
         for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
-            for (Door d : entry.getValue().doors) {
+            for (Door d : entry.getValue().getDoors()) {
                 if (d.x == x && d.y == y) return entry.getKey();
             }
         }
@@ -90,20 +90,20 @@ public class Utillity {
         return false;
     }
 
-    public static boolean checkStep(int x, int y) {
+    public static boolean checkStep(int x, int y, Field currentField) {
         try {
-            return Field.getCell(x, y) != CellTypes.ROOM && Field.getCell(x, y) != CellTypes.DOOR;
+            return currentField.getCell(x, y) != CellTypes.ROOM && currentField.getCell(x, y) != CellTypes.DOOR;
         } catch (Exception e) {
             return false;
         }
     }
 
-    public static boolean isRoomNear(int x, int y) {
+    public static boolean isRoomNear(int x, int y, Field currentField) {
         int[][] dirs = {{1,0}, {-1,0}, {0,1}, {0,-1}};
         for (int[] d : dirs) {
             try {
-                if (Field.getCell(x + d[0], y + d[1]) == CellTypes.ROOM) return true;
-                if (Field.getCell(x + d[0], y + d[1]) == CellTypes.DOOR) return true;
+                if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.ROOM) return true;
+                if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.DOOR) return true;
             } catch (Exception ignored) {}
         }
         return false;

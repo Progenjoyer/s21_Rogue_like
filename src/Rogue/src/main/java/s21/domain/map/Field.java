@@ -1,11 +1,16 @@
 package s21.domain.map;
 
-import java.util.List;
+import s21.domain.entity.Player;
+import java.util.*;
 
 public class Field {
-    private static final CellTypes[][] field = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
+    private final CellTypes[][] field = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
+    private final Map<Integer, Room> rooms = new HashMap<>();
+    private final Set<Integer> connections = new HashSet<>();
+    private final List<List<int[]>> corridors = new ArrayList<>();
+    private Player player;
 
-    public static void initGame() {
+    public void initGame() {
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
             for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
                 field[y][x] = CellTypes.EMPTY;
@@ -13,18 +18,18 @@ public class Field {
         }
     }
 
-    public static void addRoomToField(Room room) {
-        for (int y = room.y; y < room.y + room.height; y++) {
-            for (int x = room.x; x < room.x + room.width; x++) {
+    public void addRoomToField(Room room) {
+        for (int y = room.getY(); y < room.getY() + room.getHeight(); y++) {
+            for (int x = room.getX(); x < room.getX() + room.getWidth(); x++) {
                 field[y][x] = CellTypes.ROOM;
             }
         }
-        for (Door door : room.doors) {
+        for (Door door : room.getDoors()) {
             field[door.y][door.x] = CellTypes.DOOR;
         }
     }
 
-    public static void addCorridor(List<int[]> path) {
+    public void addCorridorToField(List<int[]> path) {
         for (int[] point : path) {
             int x = point[0];
             int y = point[1];
@@ -34,8 +39,29 @@ public class Field {
         }
     }
 
-    public static CellTypes[][] getField() {
+    public void startPlayerPosition() {
+        for (Room room : rooms.values()) {
+            if (room.getStartRoom()) {
+                int startX = room.getX() + room.getWidth() / 2;
+                int startY = room.getY() + room.getHeight() / 2;
+                if (player == null) {
+                    //player = new Player();
+                } else {
+                    //player.setPosition();
+                }
+            }
+        }
+
+    }
+    public CellTypes[][] getField() {
         return field;
     }
-    public static CellTypes getCell(int x, int y) { return field[y][x];}
+    public Map<Integer, Room> getRooms() {
+        return rooms;
+    }
+    public List<List<int[]>> getCorridors() {
+        return corridors;
+    }
+    public Set<Integer> getConnections() { return connections; }
+    public CellTypes getCell(int x, int y) { return field[y][x];}
 }
