@@ -1,7 +1,10 @@
 package s21.domain.map;
 
 import s21.domain.entity.Enemy;
-import s21.domain.entity.Player;
+import s21.domain.entity.Items.Food;
+import s21.domain.entity.Items.Potion;
+import s21.domain.entity.Items.Scroll;
+import s21.domain.entity.Items.Weapon;
 import s21.domain.entity.Position;
 
 import java.util.*;
@@ -20,6 +23,14 @@ public class CurrentMap {
         generateEnemies();
         currentField.startPlayerPosition();//общую функцию потом;
         currentField.addEnemiesToField();
+        generateWeapons();
+        currentField.addWeaponsToField();
+        generatePotions();
+        currentField.addPotionsToField();
+        generateFood();
+        currentField.addFoodToField();
+        generateScrolls();
+        currentField.addScrollsToField();
     }
 
     public void generateRooms() {
@@ -351,6 +362,130 @@ public class CurrentMap {
 
         System.out.printf("Generated %d enemies across %d rooms (remaining available rooms=%d)%n",
                 countEnemies, currentField.getEnemies().size(), roomPool.size());
+    }
+
+    public void generateWeapons() {
+        int minWeapons = Utillity.MIN_WEAPONS;
+        int maxWeapons = Utillity.MAX_WEAPONS;
+        int countWeapons = Utillity.random(minWeapons, maxWeapons);
+        int MAX_WEAPONS_PER_ROOM = 1;
+        Map<Room, Integer> roomWeaponCount = new LinkedHashMap<>();
+        for (Room room : currentField.getRooms().values()) {
+            if (!room.getStartRoom()) {
+                roomWeaponCount.put(room, 0);
+            }
+        }
+        List<Room> roomPool = new ArrayList<>(roomWeaponCount.keySet());
+        Collections.shuffle(roomPool);
+        for (int i = 0; i < countWeapons && !roomPool.isEmpty(); i++) {
+            Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
+            List<Position> freeCells = collectFreeCellsInRoom(room);
+            if (freeCells.isEmpty()) {
+                roomPool.remove(room);
+                continue;
+            }
+            Position spawnPos = pickRandomFreeCell(freeCells);
+            Weapon weapon = new Weapon(1, spawnPos);
+            currentField.getWeapons().add(weapon);
+            int newCount = roomWeaponCount.get(room) + 1;
+            roomWeaponCount.put(room, newCount);
+            if (newCount >= MAX_WEAPONS_PER_ROOM) {
+                roomPool.remove(room);
+            }
+        }
+    }
+
+    public void generatePotions() {
+        int minPotions = Utillity.MIN_POTIONS;
+        int maxPotions = Utillity.MAX_POTIONS;
+        int count = Utillity.random(minPotions, maxPotions);
+        int MAX_POTIONS_PER_ROOM = 2;
+        Map<Room, Integer> roomPotionCount = new LinkedHashMap<>();
+        for (Room room : currentField.getRooms().values()) {
+            if (!room.getStartRoom()) {
+                roomPotionCount.put(room, 0);
+            }
+        }
+        List<Room> roomPool = new ArrayList<>(roomPotionCount.keySet());
+        Collections.shuffle(roomPool);
+        for (int i = 0; i < count && !roomPool.isEmpty(); i++) {
+            Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
+            List<Position> freeCells = collectFreeCellsInRoom(room);
+            if (freeCells.isEmpty()) {
+                roomPool.remove(room);
+                continue;
+            }
+            Position spawnPos = pickRandomFreeCell(freeCells);
+            Potion potion = new Potion(1, spawnPos);
+            currentField.getPotions().add(potion);
+            int newCount = roomPotionCount.get(room) + 1;
+            roomPotionCount.put(room, newCount);
+            if (newCount >= MAX_POTIONS_PER_ROOM) {
+                roomPool.remove(room);
+            }
+        }
+    }
+
+    public void generateFood() {
+        int minFood = Utillity.MIN_FOOD;
+        int maxFood = Utillity.MAX_FOOD;
+        int count = Utillity.random(minFood, maxFood);
+        int MAX_FOOD_PER_ROOM = 2;
+        Map<Room, Integer> roomCount = new LinkedHashMap<>();
+        for (Room room : currentField.getRooms().values()) {
+            if (!room.getStartRoom()) {
+                roomCount.put(room, 0);
+            }
+        }
+        List<Room> roomPool = new ArrayList<>(roomCount.keySet());
+        Collections.shuffle(roomPool);
+        for (int i = 0; i < count && !roomPool.isEmpty(); i++) {
+            Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
+            List<Position> freeCells = collectFreeCellsInRoom(room);
+            if (freeCells.isEmpty()) {
+                roomPool.remove(room);
+                continue;
+            }
+            Position spawnPos = pickRandomFreeCell(freeCells);
+            Food food = new Food(1, spawnPos);
+            currentField.getFood().add(food);
+            int newCount = roomCount.get(room) + 1;
+            roomCount.put(room, newCount);
+            if (newCount >= MAX_FOOD_PER_ROOM) {
+                roomPool.remove(room);
+            }
+        }
+    }
+
+    public void generateScrolls() {
+        int minScroll = Utillity.MIN_SCROLLS;
+        int maxScroll = Utillity.MAX_SCROLLS;
+        int count = Utillity.random(minScroll, maxScroll);
+        int MAX_FOOD_PER_ROOM = 1;
+        Map<Room, Integer> roomCount = new LinkedHashMap<>();
+        for (Room room : currentField.getRooms().values()) {
+            if (!room.getStartRoom()) {
+                roomCount.put(room, 0);
+            }
+        }
+        List<Room> roomPool = new ArrayList<>(roomCount.keySet());
+        Collections.shuffle(roomPool);
+        for (int i = 0; i < count && !roomPool.isEmpty(); i++) {
+            Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
+            List<Position> freeCells = collectFreeCellsInRoom(room);
+            if (freeCells.isEmpty()) {
+                roomPool.remove(room);
+                continue;
+            }
+            Position spawnPos = pickRandomFreeCell(freeCells);
+            Scroll scroll = new Scroll(1, spawnPos);
+            currentField.getScrolls().add(scroll);
+            int newCount = roomCount.get(room) + 1;
+            roomCount.put(room, newCount);
+            if (newCount >= MAX_FOOD_PER_ROOM) {
+                roomPool.remove(room);
+            }
+        }
     }
 
     public List<Position> collectFreeCellsInRoom(Room room) {

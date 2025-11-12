@@ -16,6 +16,14 @@ public class Utillity {
     public static final int MAX_DOOR_NUMBERS = 3;
     public static final int MIN_ENEMIES = 3;
     public static final int LEVEL_INCREASE = 2;
+    public static final int MIN_WEAPONS = 0;
+    public static final int MAX_WEAPONS = 3;
+    public static final int MIN_POTIONS = 1;
+    public static final int MAX_POTIONS = 5;
+    public static final int MIN_SCROLLS = 0;
+    public static final int MAX_SCROLLS = 3;
+    public static final int MIN_FOOD = 1;
+    public static final int MAX_FOOD = 5;
     public static int random(int min, int max) {
         return ThreadLocalRandom.current().nextInt(min, max + 1);
     }

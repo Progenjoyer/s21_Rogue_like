@@ -1,6 +1,10 @@
 package s21.domain.map;
 
 import s21.domain.entity.Enemy;
+import s21.domain.entity.Items.Food;
+import s21.domain.entity.Items.Potion;
+import s21.domain.entity.Items.Scroll;
+import s21.domain.entity.Items.Weapon;
 import s21.domain.entity.Player;
 import s21.domain.entity.Position;
 
@@ -12,6 +16,10 @@ public class Field {
     private final Set<Integer> connections;
     private final List<List<int[]>> corridors;
     private ArrayList<Enemy> enemies;
+    private ArrayList<Weapon> weapons;
+    private ArrayList<Food>  food;
+    private ArrayList<Scroll> scrolls;
+    private ArrayList<Potion> potions;
     private Player player;
     private int level;
 
@@ -21,6 +29,10 @@ public class Field {
         connections = new HashSet<>();
         corridors  = new ArrayList<>();
         enemies = new ArrayList<>();
+        weapons = new ArrayList<>();
+        food = new ArrayList<>();
+        scrolls = new ArrayList<>();
+        potions = new ArrayList<>();
         level = 1;
     }
 
@@ -57,7 +69,6 @@ public class Field {
         for (Enemy enemy : enemies) {
             int x = enemy.getPosition().x();
             int y = enemy.getPosition().y();
-            CellTypes current = field[y][x];
             switch (enemy.getType()) {
                 case ZOMBIE -> field[y][x] = CellTypes.ZOMBIE;
                 case OGRE -> field[y][x] = CellTypes.OGRE;
@@ -68,6 +79,37 @@ public class Field {
         }
     }
 
+    public void addWeaponsToField() {
+        for (Weapon weapon : weapons) {
+            int x = weapon.getPosition().x();
+            int y = weapon.getPosition().y();
+            field[y][x] = CellTypes.WEAPON;
+        }
+    }
+
+    public void addPotionsToField() {
+        for (Potion potion : potions) {
+            int x = potion.getPosition().x();
+            int y = potion.getPosition().y();
+            field[y][x] = CellTypes.POTION;
+        }
+    }
+
+    public void addScrollsToField() {
+        for (Scroll scroll : scrolls) {
+            int x = scroll.getPosition().x();
+            int y = scroll.getPosition().y();
+            field[y][x] = CellTypes.SCROLL;
+        }
+    }
+
+    public void addFoodToField() {
+        for (Food cfood : food) {
+            int x = cfood.getPosition().x();
+            int y = cfood.getPosition().y();
+            field[y][x] = CellTypes.FOOD;
+        }
+    }
     // ошибки потом исправлю
     public void startPlayerPosition() {
         for (Room room : rooms.values()) {
@@ -109,4 +151,8 @@ public class Field {
     public Set<Integer> getConnections() { return connections; }
     public CellTypes getCell(int x, int y) { return field[y][x];}
     public ArrayList<Enemy> getEnemies() { return enemies;}
+    public ArrayList<Weapon> getWeapons() { return weapons;}
+    public ArrayList<Food> getFood() { return food;}
+    public ArrayList<Scroll> getScrolls() { return scrolls;}
+    public ArrayList<Potion> getPotions() { return potions;}
 }

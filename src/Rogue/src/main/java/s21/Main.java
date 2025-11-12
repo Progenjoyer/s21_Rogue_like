@@ -24,6 +24,10 @@ public class Main {
                     case VAMPIRE ->  System.out.print("V");
                     case GHOST ->  System.out.print("G");
                     case SNAKE ->  System.out.print("S");
+                    case FOOD ->  System.out.print("F");
+                    case POTION ->   System.out.print("P");
+                    case SCROLL ->   System.out.print("{");
+                    case WEAPON ->   System.out.print("W");
                     default -> System.out.print("/");
                 }
             }

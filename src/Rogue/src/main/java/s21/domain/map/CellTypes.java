@@ -12,5 +12,9 @@ public enum CellTypes {
     VAMPIRE,
     GHOST,
     OGRE,
-    SNAKE
+    SNAKE,
+    WEAPON,
+    POTION,
+    FOOD,
+    SCROLL
 }
