@@ -7,8 +7,8 @@ public class Door {
     private Status status;
 
     public enum Status {
-        UNUSED,   // дверь еще не соединена
-        CONNECTED // дверь соединена коридором
+        UNUSED,
+        CONNECTED
     }
 
     public Door(int x, int y, Sides side) {

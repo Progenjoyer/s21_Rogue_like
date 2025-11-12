@@ -7,12 +7,9 @@ import s21.domain.map.Utillity;
 
 public class Main {
     public static void main(String[] args) {
-        CurrentMap map = new CurrentMap();
-
-        map.generateRooms();
-        map.generateRoads();
-        map.generateStartEndRoom();
-        Field currentField = map.getFieldObject();
+        Field currentField = new Field();
+        CurrentMap map = new CurrentMap(currentField);
+        map.generateMap();
         CellTypes[][] field = currentField.getField();
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
             for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
@@ -20,6 +17,13 @@ public class Main {
                     case ROOM -> System.out.print(".");
                     case DOOR -> System.out.print("+");
                     case ROAD -> System.out.print("#");
+                    case PERSON ->  System.out.print("@");
+                    case NEXT_LEVEL -> System.out.print("!");
+                    case ZOMBIE ->  System.out.print("Z");
+                    case OGRE ->  System.out.print("O");
+                    case VAMPIRE ->  System.out.print("V");
+                    case GHOST ->  System.out.print("G");
+                    case SNAKE ->  System.out.print("S");
                     default -> System.out.print("/");
                 }
             }

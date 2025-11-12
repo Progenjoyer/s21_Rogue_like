@@ -6,5 +6,11 @@ public enum CellTypes {
     ROOM,
     ROAD,
     DOOR,
-    PERSON
+    NEXT_LEVEL,
+    PERSON,
+    ZOMBIE,
+    VAMPIRE,
+    GHOST,
+    OGRE,
+    SNAKE
 }

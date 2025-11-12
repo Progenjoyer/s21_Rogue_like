@@ -1,16 +1,27 @@
 package s21.domain.map;
 
+import s21.domain.entity.Enemy;
+import s21.domain.entity.Player;
+import s21.domain.entity.Position;
+
 import java.util.*;
 
 public class CurrentMap {
     Field currentField = new Field();
 
+    public CurrentMap(Field currentField) {
+        this.currentField = currentField;
+    }
+
     public void generateMap() {
         generateRooms();
         generateStartEndRoom();
         generateRoads();
-        currentField.startPlayerPosition(); //общую функцию потом;
+        generateEnemies();
+        currentField.startPlayerPosition();//общую функцию потом;
+        currentField.addEnemiesToField();
     }
+
     public void generateRooms() {
         currentField.initGame();
         int roomId = 0;
@@ -33,7 +44,7 @@ public class CurrentMap {
             int roomKey = entry.getKey();
             Room room = entry.getValue();
             for (Door fromDoor : room.getDoors()) {
-                Map.Entry<Integer, Door> target = findTargetDoor(roomKey, fromDoor, true); // true = искать только facing
+                Map.Entry<Integer, Door> target = findTargetDoor(roomKey, fromDoor, true);
                 if (target != null) {
                     int neighborKey = target.getKey();
                     Door toDoor = target.getValue();
@@ -50,7 +61,7 @@ public class CurrentMap {
             int roomKey = entry.getKey();
             Room room = entry.getValue();
             for (Door fromDoor : room.getDoors()) {
-                Map.Entry<Integer, Door> target = findTargetDoor(roomKey, fromDoor, false); // false = искать любых
+                Map.Entry<Integer, Door> target = findTargetDoor(roomKey, fromDoor, false);
                 if (target != null) {
                     Door toDoor = target.getValue();
                     carveCorridorPath(fromDoor, toDoor, false);
@@ -58,7 +69,6 @@ public class CurrentMap {
             }
         }
 
-        // привязать оставшиеся двери к коридорам
         for (Map.Entry<Integer, Room> entry : currentField.getRooms().entrySet()) {
             Room room = entry.getValue();
             for (Door fromDoor : room.getDoors()) {
@@ -301,9 +311,93 @@ public class CurrentMap {
         return new int[]{cx, cy};
     }
 
-    private void generatePerson() {
-        CellTypes[][] field = currentField.getField();
+    public void generateEnemies() {
+        int minEnemies = Utillity.MIN_ENEMIES + (currentField.getLevel() - 1) * Utillity.LEVEL_INCREASE;
+        int maxEnemies = (int) (minEnemies + minEnemies * 0.5);
+        int countEnemies = Utillity.random(minEnemies, maxEnemies);
+        int MAX_ENEMIES_PER_ROOM = 3;
+        Map<Room, Integer> roomEnemyCount = new LinkedHashMap<>();
+        for (Room room : currentField.getRooms().values()) {
+            if (!room.getStartRoom()) {
+                roomEnemyCount.put(room, 0);
+            }
+        }
+        List<Room> roomPool = new ArrayList<>(roomEnemyCount.keySet());
+        Collections.shuffle(roomPool);
+        for (int i = 0; i < countEnemies && !roomPool.isEmpty(); i++) {
+            Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
+            List<Position> freeCells = collectFreeCellsInRoom(room);
+            if (freeCells.isEmpty()) {
+                roomPool.remove(room);
+                continue;
+            }
+            Position spawnPos = pickRandomFreeCell(freeCells);
+            Enemy.EnemyType type = Enemy.EnemyType.values()[Utillity.random(0, Enemy.EnemyType.values().length - 1)];
+            int lvl = Math.max(1, currentField.getLevel());
+            int hp = 10 + lvl * 2;
+            int maxHp = hp;
+            int power = 3 + lvl;
+            int agility = 2 + lvl / 2;
+            int hostility = Utillity.random(30, 90);
+
+            Enemy enemy = new Enemy(type, hp, maxHp, power, agility, hostility, spawnPos);
+            currentField.getEnemies().add(enemy);
+            int newCount = roomEnemyCount.get(room) + 1;
+            roomEnemyCount.put(room, newCount);
+            if (newCount >= MAX_ENEMIES_PER_ROOM) {
+                roomPool.remove(room);
+            }
+        }
+
+        System.out.printf("Generated %d enemies across %d rooms (remaining available rooms=%d)%n",
+                countEnemies, currentField.getEnemies().size(), roomPool.size());
     }
+
+    public List<Position> collectFreeCellsInRoom(Room room) {
+        List<Position> free = new ArrayList<>();
+        int x0 = room.getX();
+        int y0 = room.getY();
+        int x1 = x0 + room.getWidth();
+        int y1 = y0 + room.getHeight();
+        for (int y = y0; y <= y1; y++) {
+            for (int x = x0; x <= x1; x++) {
+                if (currentField.getCell(x, y) == CellTypes.ROOM) {
+                    free.add(new Position(x, y));
+                }
+            }
+        }
+        return free;
+    }
+
+    public Position pickRandomFreeCell(List<Position> freeCells) {
+        if (freeCells == null || freeCells.isEmpty()) {
+            return null;
+        }
+        int index = Utillity.random(0, freeCells.size() - 1);
+        return freeCells.remove(index);
+    }
+
+    // метод который получает x y (левый верхний угол комнаты) проходится по currentfield.getField(), если
+    // if getCell == empty то добавляет координаты этой клетки в список потом из этого списка рандомно выбирать координаты использовать и чтобы список
+    // уменьшился
+   /* не трогать потом сделаю
+   public void generatePotions() {
+
+   }
+
+   public void generateFood() {
+
+   }
+
+   public void generateWeapons() {
+
+   }
+
+   public Position setfreePosition() {
+        return Position;
+   }
+    */
+
     private void addConnection(int a, int b) {
         currentField.getConnections().add(uniqueKey(a, b));
     }

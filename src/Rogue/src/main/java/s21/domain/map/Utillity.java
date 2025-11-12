@@ -14,7 +14,8 @@ public class Utillity {
     public static final int MAX_ROOM_HEIGHT = ZONE_HEIGHT - 5;
     public static final int MIN_DOOR_NUMBERS = 1;
     public static final int MAX_DOOR_NUMBERS = 3;
-
+    public static final int MIN_ENEMIES = 3;
+    public static final int LEVEL_INCREASE = 2;
     public static int random(int min, int max) {
         return ThreadLocalRandom.current().nextInt(min, max + 1);
     }

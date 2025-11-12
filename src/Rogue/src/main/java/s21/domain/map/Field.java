@@ -1,14 +1,28 @@
 package s21.domain.map;
 
+import s21.domain.entity.Enemy;
 import s21.domain.entity.Player;
+import s21.domain.entity.Position;
+
 import java.util.*;
 
 public class Field {
-    private final CellTypes[][] field = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
-    private final Map<Integer, Room> rooms = new HashMap<>();
-    private final Set<Integer> connections = new HashSet<>();
-    private final List<List<int[]>> corridors = new ArrayList<>();
+    private final CellTypes[][] field;
+    private final Map<Integer, Room> rooms;
+    private final Set<Integer> connections;
+    private final List<List<int[]>> corridors;
+    private ArrayList<Enemy> enemies;
     private Player player;
+    private int level;
+
+    public Field() {
+        rooms = new HashMap<>();
+        field = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
+        connections = new HashSet<>();
+        corridors  = new ArrayList<>();
+        enemies = new ArrayList<>();
+        level = 1;
+    }
 
     public void initGame() {
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
@@ -39,20 +53,50 @@ public class Field {
         }
     }
 
+    public void addEnemiesToField() {
+        for (Enemy enemy : enemies) {
+            int x = enemy.getPosition().x();
+            int y = enemy.getPosition().y();
+            CellTypes current = field[y][x];
+            switch (enemy.getType()) {
+                case ZOMBIE -> field[y][x] = CellTypes.ZOMBIE;
+                case OGRE -> field[y][x] = CellTypes.OGRE;
+                case VAMPIRE -> field[y][x] = CellTypes.VAMPIRE;
+                case GHOST -> field[y][x] = CellTypes.GHOST;
+                case SNAKE -> field[y][x] = CellTypes.SNAKE;
+            }
+        }
+    }
+
+    // ошибки потом исправлю
     public void startPlayerPosition() {
         for (Room room : rooms.values()) {
             if (room.getStartRoom()) {
                 int startX = room.getX() + room.getWidth() / 2;
                 int startY = room.getY() + room.getHeight() / 2;
                 if (player == null) {
+                    player = new Player(2, 2, 2, 2, new Position(startX, startY));
+                    field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
                     //player = new Player();
                 } else {
-                    //player.setPosition();
+                    player.setPosition(new Position(startX, startY));
+                    field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
+                    field[startY][startY] = CellTypes.PERSON;
                 }
             }
+            if (room.getEndRoom()) {
+                int posX = room.getX() + room.getWidth() / 2;
+                int posY = room.getY() + room.getHeight() / 2;
+                field[posY][posX] = CellTypes.NEXT_LEVEL;
+            }
         }
-
     }
+
+    public Player getPlayer() { return player;}
+    public int getLevel() {
+        return level;
+    }
+
     public CellTypes[][] getField() {
         return field;
     }
@@ -64,4 +108,5 @@ public class Field {
     }
     public Set<Integer> getConnections() { return connections; }
     public CellTypes getCell(int x, int y) { return field[y][x];}
+    public ArrayList<Enemy> getEnemies() { return enemies;}
 }
