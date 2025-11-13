@@ -12,8 +12,8 @@ public class Scroll extends Item {
 
     @Override
     public void useItem(Player player) {
-        player.setPower(getValue());
-        player.setAgility(getValue());
-        player.setMaxHealth(getValue());
+        player.setPower(player.getPower() + getValue());
+        player.setAgility(player.getAgility() + getValue());
+        player.setMaxHealth(player.getMaxHealth() + getValue());
     }
 }

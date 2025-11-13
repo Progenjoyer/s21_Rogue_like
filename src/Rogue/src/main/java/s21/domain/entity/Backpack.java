@@ -15,11 +15,12 @@ public class Backpack {
     }
 
     public void addItem(Item item) {
-        if (item.getType() == Item.ItemType.TREASURE) {
-            gold += item.getValue();
-        } else {
-            if (items.size() < MAX_ITEMS) items.add(item);
-        }
+        if (items.size() < MAX_ITEMS)
+            items.add(item);
+    }
+
+    public void addGold(int amount) {
+        gold += amount;
     }
 
     public void useItem(Player player, int index) {

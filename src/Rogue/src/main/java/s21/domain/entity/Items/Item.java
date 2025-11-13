@@ -6,7 +6,6 @@ import s21.domain.entity.Position;
 public abstract class Item {
 
     public enum ItemType {
-        TREASURE, // Сокровища
         FOOD,     // Еда
         POTION,   // Эликсир
         SCROLL,   // Свиток

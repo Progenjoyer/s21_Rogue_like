@@ -16,5 +16,6 @@ public enum CellTypes {
     WEAPON,
     POTION,
     FOOD,
-    SCROLL
+    SCROLL,
+    GOLD
 }
