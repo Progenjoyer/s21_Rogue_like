@@ -461,7 +461,7 @@ public class CurrentMap {
         int minScroll = Utillity.MIN_SCROLLS;
         int maxScroll = Utillity.MAX_SCROLLS;
         int count = Utillity.random(minScroll, maxScroll);
-        int MAX_FOOD_PER_ROOM = 1;
+        int MAX_SCROLL_PER_ROOM = 1;
         Map<Room, Integer> roomCount = new LinkedHashMap<>();
         for (Room room : currentField.getRooms().values()) {
             if (!room.getStartRoom()) {
@@ -482,7 +482,37 @@ public class CurrentMap {
             currentField.getScrolls().add(scroll);
             int newCount = roomCount.get(room) + 1;
             roomCount.put(room, newCount);
-            if (newCount >= MAX_FOOD_PER_ROOM) {
+            if (newCount >= MAX_SCROLL_PER_ROOM) {
+                roomPool.remove(room);
+            }
+        }
+    }
+
+    public void generateGold() {
+        int count = 8 + currentField.getLevel() * 3;
+        int MAX_GOLD_PER_ROOM = 3;
+
+        Map<Room, Integer> roomCount = new LinkedHashMap<>();
+        for (Room room : currentField.getRooms().values()) {
+            if (!room.getStartRoom()) {
+                roomCount.put(room, 0);
+            }
+        }
+        List<Room> roomPool = new ArrayList<>(roomCount.keySet());
+        Collections.shuffle(roomPool);
+
+        for (int i = 0; i < count && !roomPool.isEmpty(); i++) {
+            Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
+            List<Position> freeCells = collectFreeCellsInRoom(room);
+            if (freeCells.isEmpty()) {
+                roomPool.remove(room);
+                continue;
+            }
+            Position pos = pickRandomFreeCell(freeCells);
+            currentField.getField()[pos.y()][pos.x()] = CellTypes.GOLD;  // ← Клетка с золотом
+            int newCount = roomCount.get(room) + 1;
+            roomCount.put(room, newCount);
+            if (newCount >= MAX_GOLD_PER_ROOM) {
                 roomPool.remove(room);
             }
         }
@@ -550,8 +580,6 @@ public class CurrentMap {
         endRoom.setEndRoom(true);
         System.out.printf("Start room: #%d | End room: #%d%n", startRoomId, endRoomId);
     }
-
-
 
     public Field getFieldObject() {
         return currentField;
