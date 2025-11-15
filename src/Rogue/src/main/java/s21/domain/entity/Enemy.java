@@ -1,5 +1,7 @@
 package s21.domain.entity;
 
+import s21.domain.map.Field;
+
 public class Enemy extends Character {
 
     public enum EnemyType { ZOMBIE, VAMPIRE, GHOST, OGRE, SNAKE }
@@ -7,8 +9,8 @@ public class Enemy extends Character {
     private EnemyType type; // тип врага
     private int hostility;  // враждебность
 
-    public Enemy(EnemyType type, int health, int maxHealth, int power, int agility, int hostility, Position position) {
-        super(health, maxHealth, power, agility, position);
+    public Enemy(EnemyType type, int health, int maxHealth, int power, int agility, int hostility, Position position, Field field) {
+        super(health, maxHealth, power, agility, position, field);
         this.type = type;
         this.hostility = hostility;
     }

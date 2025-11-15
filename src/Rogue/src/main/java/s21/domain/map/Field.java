@@ -1,12 +1,11 @@
 package s21.domain.map;
 
-import s21.domain.entity.Enemy;
+import s21.domain.entity.*;
+import s21.domain.entity.Character;
 import s21.domain.entity.Items.Food;
 import s21.domain.entity.Items.Potion;
 import s21.domain.entity.Items.Scroll;
 import s21.domain.entity.Items.Weapon;
-import s21.domain.entity.Player;
-import s21.domain.entity.Position;
 
 import java.util.*;
 
@@ -117,7 +116,7 @@ public class Field {
                 int startX = room.getX() + room.getWidth() / 2;
                 int startY = room.getY() + room.getHeight() / 2;
                 if (player == null) {
-                    player = new Player(2, 2, 2, 2, new Position(startX, startY));
+                    player = new Player(2, 2, 2, 2, new Position(startX, startY), this);
                     field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
                     //player = new Player();
                 } else {
@@ -132,6 +131,11 @@ public class Field {
                 field[posY][posX] = CellTypes.NEXT_LEVEL;
             }
         }
+    }
+
+    public void movePlayer(Direction direction) {
+        player.setDirection(direction);
+        player.move();
     }
 
     public Player getPlayer() { return player;}

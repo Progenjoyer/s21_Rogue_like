@@ -351,7 +351,7 @@ public class CurrentMap {
             int agility = 2 + lvl / 2;
             int hostility = Utillity.random(30, 90);
 
-            Enemy enemy = new Enemy(type, hp, maxHp, power, agility, hostility, spawnPos);
+            Enemy enemy = new Enemy(type, hp, maxHp, power, agility, hostility, spawnPos, currentField);
             currentField.getEnemies().add(enemy);
             int newCount = roomEnemyCount.get(room) + 1;
             roomEnemyCount.put(room, newCount);

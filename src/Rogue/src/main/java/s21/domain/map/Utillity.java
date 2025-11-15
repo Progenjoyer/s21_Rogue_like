@@ -1,5 +1,7 @@
 package s21.domain.map;
 
+import s21.domain.entity.Position;
+
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -30,6 +32,23 @@ public class Utillity {
 
     public static int manhattan(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+    }
+
+    public static boolean inRange(Position position) {
+        if (position == null) {
+            return false;
+        }
+        return position.x() >= 0 && position.x() < Utillity.GAME_WIDTH &&
+                position.y() >= 0 && position.y() < Utillity.GAME_HEIGHT;
+    }
+
+    public static boolean canMove(Position position, Field field) {
+        if (!inRange(position)) { return false; }
+        CellTypes cellType = field.getCell(position.x(), position.y());
+        return cellType == CellTypes.DOOR ||
+                cellType == CellTypes.ROAD ||
+                cellType == CellTypes.ROOM ||
+                cellType == CellTypes.NEXT_LEVEL;
     }
 
     public static boolean isCornerRoom(int roomId) {

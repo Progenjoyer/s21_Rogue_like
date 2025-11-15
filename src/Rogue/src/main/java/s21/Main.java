@@ -17,17 +17,17 @@ public class Main {
                     case ROOM -> System.out.print(".");
                     case DOOR -> System.out.print("+");
                     case ROAD -> System.out.print("#");
-                    case PERSON ->  System.out.print("@");
+                    case PERSON -> System.out.print("@");
                     case NEXT_LEVEL -> System.out.print("!");
-                    case ZOMBIE ->  System.out.print("Z");
-                    case OGRE ->  System.out.print("O");
-                    case VAMPIRE ->  System.out.print("V");
-                    case GHOST ->  System.out.print("G");
-                    case SNAKE ->  System.out.print("S");
-                    case FOOD ->  System.out.print("F");
-                    case POTION ->   System.out.print("P");
-                    case SCROLL ->   System.out.print("{");
-                    case WEAPON ->   System.out.print("W");
+                    case ZOMBIE -> System.out.print("Z");
+                    case OGRE -> System.out.print("O");
+                    case VAMPIRE -> System.out.print("V");
+                    case GHOST -> System.out.print("G");
+                    case SNAKE -> System.out.print("S");
+                    case FOOD -> System.out.print("F");
+                    case POTION -> System.out.print("P");
+                    case SCROLL -> System.out.print("{");
+                    case WEAPON -> System.out.print("W");
                     default -> System.out.print("/");
                 }
             }

@@ -1,19 +1,39 @@
 package s21.domain.entity;
 
-public abstract class Character {
+import s21.domain.map.CellTypes;
+import s21.domain.map.Utillity;
+import s21.domain.map.Field;
 
+public abstract class Character {
+    protected Field field;
     protected int health;  // здоровье
     protected int maxHealth;
     protected int power;  // сила
     protected int agility;  // ловкость
     protected Position position;
+    protected Direction direction;
 
-    public Character(int health, int maxHealth, int power, int agility, Position position) {
+    public Character(int health, int maxHealth, int power, int agility, Position position, Field field) {
         this.health = health;
         this.maxHealth = maxHealth;
         this.power = power;
         this.agility = agility;
         this.position = position;
+        this.field = field;
+    }
+
+    protected void moveCharacter() {
+        Direction direction = getDirection();
+        Position newPosition = switch (direction) {
+            case UP -> position.up();
+            case DOWN -> position.down();
+            case LEFT -> position.left();
+            case RIGHT -> position.right();
+        };
+        if (Utillity.canMove(newPosition, getField())) {
+            this.position = newPosition;
+            this.direction = direction;
+        }
     }
 
     public abstract int calculateDamage();
@@ -60,6 +80,21 @@ public abstract class Character {
 
     public int getAgility() {
         return agility;
+    }
+
+    public Field getField() {
+        return field;
+    }
+
+    public void setField(Field field) {
+        this.field = field;
+    }
+    public Direction getDirection() {
+        return direction;
+    }
+
+    public Direction setDirection(Direction direction) {
+        return this.direction = direction;
     }
 
     public void setAgility(int agility) {
