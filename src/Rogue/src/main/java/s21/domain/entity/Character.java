@@ -1,7 +1,7 @@
 package s21.domain.entity;
 
-import s21.domain.map.CellTypes;
-import s21.domain.map.Utillity;
+import s21.domain.utill.Direction;
+import s21.domain.utill.Utillity;
 import s21.domain.map.Field;
 
 public abstract class Character {

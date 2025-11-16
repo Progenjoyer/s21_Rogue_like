@@ -51,6 +51,19 @@ public class Enemy extends Character {
         return Math.max(5.0, Math.min(95.0, hitChance));
     }
 
+    public void move() {
+
+    }
+
+    public void moveToPlayer() {
+        Position start = this.getPosition();
+
+    }
+
+    public void randomMove() {
+
+    }
+
     public EnemyType getType() {
         return type;
     }

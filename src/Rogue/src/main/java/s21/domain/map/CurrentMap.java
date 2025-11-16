@@ -6,6 +6,8 @@ import s21.domain.entity.Items.Potion;
 import s21.domain.entity.Items.Scroll;
 import s21.domain.entity.Items.Weapon;
 import s21.domain.entity.Position;
+import s21.domain.utill.CellTypes;
+import s21.domain.utill.Utillity;
 
 import java.util.*;
 

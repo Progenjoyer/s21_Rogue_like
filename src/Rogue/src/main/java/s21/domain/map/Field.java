@@ -1,11 +1,13 @@
 package s21.domain.map;
 
 import s21.domain.entity.*;
-import s21.domain.entity.Character;
 import s21.domain.entity.Items.Food;
 import s21.domain.entity.Items.Potion;
 import s21.domain.entity.Items.Scroll;
 import s21.domain.entity.Items.Weapon;
+import s21.domain.utill.CellTypes;
+import s21.domain.utill.Direction;
+import s21.domain.utill.Utillity;
 
 import java.util.*;
 

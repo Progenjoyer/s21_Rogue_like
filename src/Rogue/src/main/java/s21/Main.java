@@ -1,9 +1,9 @@
 package s21;
 
 import s21.domain.map.CurrentMap;
-import s21.domain.map.CellTypes;
+import s21.domain.utill.CellTypes;
 import s21.domain.map.Field;
-import s21.domain.map.Utillity;
+import s21.domain.utill.Utillity;
 
 public class Main {
     public static void main(String[] args) {

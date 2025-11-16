@@ -1,6 +1,7 @@
-package s21.domain.map;
+package s21.domain.utill;
 
 import s21.domain.entity.Position;
+import s21.domain.map.*;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -84,6 +85,21 @@ public class Utillity {
         if (key >= 3) neighbors.add(key - 3);     // сверху
         if (key <= 5) neighbors.add(key + 3);     // снизу
         return neighbors;
+    }
+
+    public static List<Position> neighborsCell(Position p, boolean allowDiagonal) {
+        List<Position> list = new ArrayList<>(allowDiagonal ? 8 : 4);
+        list.add(p.up());
+        list.add(p.down());
+        list.add(p.left());
+        list.add(p.right());
+        if (allowDiagonal) {
+            list.add(new Position(p.x() - 1, p.y() - 1));
+            list.add(new Position(p.x() + 1, p.y() - 1));
+            list.add(new Position(p.x() - 1, p.y() + 1));
+            list.add(new Position(p.x() + 1, p.y() + 1));
+        }
+        return list;
     }
 
     public static Set<Sides> getAllowedDoorSides(int roomId) {

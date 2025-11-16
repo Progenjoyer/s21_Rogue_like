@@ -1,4 +1,4 @@
-package s21.domain.map;
+package s21.domain.utill;
 
 public enum CellTypes {
     EMPTY,

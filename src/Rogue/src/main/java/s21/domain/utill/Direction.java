@@ -1,4 +1,4 @@
-package s21.domain.entity;
+package s21.domain.utill;
 
 public enum Direction {
     UP,

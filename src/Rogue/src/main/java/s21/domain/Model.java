@@ -1,7 +1,6 @@
 package s21.domain;
 
-import s21.domain.entity.Character;
-import s21.domain.entity.Direction;
+import s21.domain.utill.Direction;
 import s21.domain.map.CurrentMap;
 import s21.domain.map.Field;
 
