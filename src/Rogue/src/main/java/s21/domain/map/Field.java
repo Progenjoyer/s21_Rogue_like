@@ -41,7 +41,21 @@ public class Field {
         level = 1;
     }
 
-    public void initGame() {
+    public void updateField() {
+        initField();
+        for (Room room : getRooms().values()) {
+            addRoomToField(room);
+        }
+        addCorridorsToField();
+        startPlayerPosition();
+        addEnemiesToField();
+        addWeaponsToField();
+        addFoodToField();
+        addScrollsToField();
+        addPotionsToField();
+    }
+
+    public void initField() {
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
             for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
                 field[y][x] = CellTypes.EMPTY;
@@ -67,6 +81,12 @@ public class Field {
             if (field[y][x] != CellTypes.DOOR) {
                 field[y][x] = CellTypes.ROAD;
             }
+        }
+    }
+
+    public void addCorridorsToField() {
+        for (List<int[]> path : corridors) {
+            addCorridorToField(path);
         }
     }
 
@@ -142,6 +162,12 @@ public class Field {
     public void movePlayer(Direction direction) {
         player.setDirection(direction);
         player.move();
+    }
+
+    public void moveCreatures() {
+        for (Enemy enemy : enemies) {
+            enemy.move();
+        }
     }
 
     public Player getPlayer() { return player;}

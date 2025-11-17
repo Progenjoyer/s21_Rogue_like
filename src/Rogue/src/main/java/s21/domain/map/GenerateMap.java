@@ -11,32 +11,32 @@ import s21.domain.utill.Utillity;
 
 import java.util.*;
 
-public class CurrentMap {
+public class GenerateMap {
     Field currentField = new Field();
 
-    public CurrentMap(Field currentField) {
+    public GenerateMap(Field currentField) {
         this.currentField = currentField;
     }
 
     public void generateMap() {
+        generateAll();
+        currentField.updateField();
+    }
+
+    public void generateAll() {
         generateRooms();
         generateStartEndRoom();
         generateRoads();
         generateEnemies();
-        currentField.startPlayerPosition();//общую функцию потом;
-        currentField.addEnemiesToField();
+        currentField.startPlayerPosition();
         generateWeapons();
-        currentField.addWeaponsToField();
         generatePotions();
-        currentField.addPotionsToField();
         generateFood();
-        currentField.addFoodToField();
         generateScrolls();
-        currentField.addScrollsToField();
     }
 
     public void generateRooms() {
-        currentField.initGame();
+        currentField.initField();
         int roomId = 0;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
@@ -361,7 +361,7 @@ public class CurrentMap {
                 roomPool.remove(room);
             }
         }
-
+        currentField.addEnemiesToField();
         System.out.printf("Generated %d enemies across %d rooms (remaining available rooms=%d)%n",
                 countEnemies, currentField.getEnemies().size(), roomPool.size());
     }
@@ -395,6 +395,7 @@ public class CurrentMap {
                 roomPool.remove(room);
             }
         }
+        currentField.addWeaponsToField();
     }
 
     public void generatePotions() {
@@ -426,6 +427,7 @@ public class CurrentMap {
                 roomPool.remove(room);
             }
         }
+        currentField.addPotionsToField();
     }
 
     public void generateFood() {
@@ -457,6 +459,7 @@ public class CurrentMap {
                 roomPool.remove(room);
             }
         }
+        currentField.addFoodToField();
     }
 
     public void generateScrolls() {
@@ -488,6 +491,7 @@ public class CurrentMap {
                 roomPool.remove(room);
             }
         }
+        currentField.addScrollsToField();
     }
 
     public void generateGold() {
@@ -543,27 +547,6 @@ public class CurrentMap {
         int index = Utillity.random(0, freeCells.size() - 1);
         return freeCells.remove(index);
     }
-
-    // метод который получает x y (левый верхний угол комнаты) проходится по currentfield.getField(), если
-    // if getCell == empty то добавляет координаты этой клетки в список потом из этого списка рандомно выбирать координаты использовать и чтобы список
-    // уменьшился
-   /* не трогать потом сделаю
-   public void generatePotions() {
-
-   }
-
-   public void generateFood() {
-
-   }
-
-   public void generateWeapons() {
-
-   }
-
-   public Position setfreePosition() {
-        return Position;
-   }
-    */
 
     private void addConnection(int a, int b) {
         currentField.getConnections().add(uniqueKey(a, b));

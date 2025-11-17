@@ -1,6 +1,6 @@
 package s21;
 
-import s21.domain.map.CurrentMap;
+import s21.domain.map.GenerateMap;
 import s21.domain.utill.CellTypes;
 import s21.domain.map.Field;
 import s21.domain.utill.Utillity;
@@ -8,7 +8,7 @@ import s21.domain.utill.Utillity;
 public class Main {
     public static void main(String[] args) {
         Field currentField = new Field();
-        CurrentMap map = new CurrentMap(currentField);
+        GenerateMap map = new GenerateMap(currentField);
         map.generateMap();
         CellTypes[][] field = currentField.getField();
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
