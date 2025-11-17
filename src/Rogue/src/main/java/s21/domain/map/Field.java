@@ -13,6 +13,8 @@ import java.util.*;
 
 public class Field {
     private final CellTypes[][] field;
+    private final CellTypes[][] seeField;
+    private final CellTypes[][] toPrint;
     private final Map<Integer, Room> rooms;
     private final Set<Integer> connections;
     private final List<List<int[]>> corridors;
@@ -27,6 +29,8 @@ public class Field {
     public Field() {
         rooms = new HashMap<>();
         field = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
+        seeField = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
+        toPrint = new CellTypes[Utillity.GAME_HEIGHT][Utillity.GAME_WIDTH];
         connections = new HashSet<>();
         corridors  = new ArrayList<>();
         enemies = new ArrayList<>();

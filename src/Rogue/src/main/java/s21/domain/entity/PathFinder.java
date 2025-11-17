@@ -21,8 +21,7 @@ public class PathFinder {
         }
     }
 
-    public static List<Position> findPath(CellTypes[][] grid, Position start, boolean allowDiagonal) {
-        Position goal = findPlayer(grid);
+    public static List<Position> findPath(CellTypes[][] grid, Position start, Position goal, boolean allowDiagonal) {
         List<Position> empty = Collections.emptyList();
         if (!Utillity.inRange(start)) return empty;
         if (start.equals(goal)) return Collections.singletonList(start);
@@ -93,18 +92,6 @@ public class PathFinder {
         }
         return path;
     }
-
-    private static Position findPlayer(CellTypes[][] grid) {
-        for (int y = 0; y < grid.length; y++) {
-            for (int x = 0; x < grid[y].length; x++) {
-                if (grid[y][x] == CellTypes.PERSON) {
-                    return new Position(x, y); // x = колонка, y = строка
-                }
-            }
-        }
-        return null; // игрок не найден
-    }
-
 
     private static int heuristic(Position a, Position b, boolean allowDiagonal) {
         int dx = Math.abs(a.x() - b.x());

@@ -27,6 +27,10 @@ public class Utillity {
     public static final int MAX_SCROLLS = 3;
     public static final int MIN_FOOD = 1;
     public static final int MAX_FOOD = 5;
+    public static final int LOW_HOSTILITY = 2;
+    public static final int MEDIUM_HOSTILITY = 3;
+    public static final int HIGH_HOSTILITY = 5;
+    public static final int SUPER_HOSTILITY = 7;
     public static int random(int min, int max) {
         return ThreadLocalRandom.current().nextInt(min, max + 1);
     }
@@ -86,6 +90,29 @@ public class Utillity {
         if (key <= 5) neighbors.add(key + 3);     // снизу
         return neighbors;
     }
+
+    public static Direction getRandomDirection(Position pos, Field field, boolean allowDiagonal) {
+        List<Position> neigh = Utillity.neighborsCell(pos, allowDiagonal);
+        List<Direction> possible = new ArrayList<>(8);
+        for (Position p : neigh) {
+            if (!Utillity.canMove(p, field)) continue;
+            int dx = p.x() - pos.x();
+            int dy = p.y() - pos.y();
+            if (dx == 0 && dy == -1) possible.add(Direction.UP);
+            else if (dx == 0 && dy == 1) possible.add(Direction.DOWN);
+            else if (dx == -1 && dy == 0) possible.add(Direction.LEFT);
+            else if (dx == 1 && dy == 0) possible.add(Direction.RIGHT);
+            else if (dx == -1 && dy == -1) possible.add(Direction.UPLEFT);
+            else if (dx == 1 && dy == -1) possible.add(Direction.UPRIGHT);
+            else if (dx == -1 && dy == 1) possible.add(Direction.DOWNLEFT);
+            else if (dx == 1 && dy == 1) possible.add(Direction.DOWNRIGHT);
+        }
+        if (possible.isEmpty()) return null;
+        int idx = Utillity.random(0, possible.size() - 1);
+        return possible.get(idx);
+    }
+
+
 
     public static List<Position> neighborsCell(Position p, boolean allowDiagonal) {
         List<Position> list = new ArrayList<>(allowDiagonal ? 8 : 4);
