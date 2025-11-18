@@ -1,5 +1,6 @@
 package s21.domain;
 
+import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Direction;
 import s21.domain.map.GenerateMap;
@@ -36,6 +37,14 @@ public class Model {
 
     public boolean gameOver() {
         return field.getPlayer().getHealth() < 0;
+    }
+
+    public Player getPlayer() {
+        return field.getPlayer();
+    }
+
+    public int getLevel() {
+        return field.getLevel();
     }
 
 }

@@ -1,0 +1,175 @@
+package s21.presentation;
+
+import com.googlecode.lanterna.*;
+import com.googlecode.lanterna.graphics.TextGraphics;
+import com.googlecode.lanterna.input.KeyStroke;
+import com.googlecode.lanterna.screen.Screen;
+import com.googlecode.lanterna.screen.TerminalScreen;
+import com.googlecode.lanterna.terminal.DefaultTerminalFactory;
+import com.googlecode.lanterna.terminal.Terminal;
+import s21.domain.Controller;
+import s21.domain.Model;
+import s21.domain.entity.Items.Item;
+import s21.domain.entity.Player;
+import s21.domain.utill.CellTypes;
+import s21.domain.utill.Direction;
+
+import java.io.IOException;
+import java.util.List;
+
+public class RogueGame {
+    private static final int MAP_HEIGHT = 40;
+
+    private final Screen screen;
+    private final TextGraphics tg;
+    private final Controller controller;
+
+    public RogueGame() throws IOException {
+        Terminal terminal = new DefaultTerminalFactory()
+                .setInitialTerminalSize(new TerminalSize(90, 45))
+                .createTerminal();
+        screen = new TerminalScreen(terminal);
+        screen.startScreen();
+        tg = screen.newTextGraphics();
+
+        Model model = new Model();
+        controller = new Controller(model);
+        controller.createGame();
+    }
+
+    public void run() throws IOException {
+        while (true) {
+            drawAll();
+
+            KeyStroke key = screen.readInput();
+            if (key == null) continue;
+
+            char ch = Character.toLowerCase(key.getCharacter());
+            if (ch == 'q') break;
+
+            Direction dir = switch (ch) {
+                case 'w' -> Direction.UP;
+                case 's' -> Direction.DOWN;
+                case 'a' -> Direction.LEFT;
+                case 'd' -> Direction.RIGHT;
+                default -> null;
+            };
+            if (dir != null) {
+                controller.movePlayer(dir);
+            }
+
+            if (ch == 'h' || ch == 'j' || ch == 'k' || ch == 'e') {
+                showAndUseInventory();
+            }
+
+            if (controller.isGameOver()) {
+                drawAll();
+                tg.putString(25, 20, "=== GAME OVER === Нажмите любую клавишу...");
+                screen.refresh();
+                screen.readInput();
+                break;
+            }
+
+            if (controller.isOnNextLevelStair()) {
+                controller.nextLevel();
+            }
+        }
+        screen.stopScreen();
+    }
+
+    private void drawAll() {
+        screen.clear();
+        drawMap();
+        drawStatusBar();
+        try { screen.refresh(); } catch (IOException ignored) {}
+    }
+
+    private void drawMap() {
+        CellTypes[][] field = controller.getFieldForRender();
+        Player player = controller.getPlayer();
+
+        for (int y = 0; y < field.length && y < MAP_HEIGHT; y++) {
+            for (int x = 0; x < field[y].length; x++) {
+                boolean isPlayer = (x == player.getPosition().x() && y == player.getPosition().y());
+                char sym = getSymbol(field[y][x], isPlayer);
+                tg.setForegroundColor(getColor(field[y][x]));
+                tg.putString(x, y, String.valueOf(sym));
+            }
+        }
+    }
+
+    private void drawStatusBar() {
+        Player p = controller.getPlayer();
+        int y = MAP_HEIGHT + 1;
+        tg.drawLine(0, y - 1, 89, y - 1, '─');
+
+        tg.putString(2, y++,String.format("Уровень: %d    Здоровье: %d/%d    Сила: %d    Ловкость: %d    Золото: %d    Рюкзак: %d/9",
+                controller.getLevel(), p.getHealth(), p.getMaxHealth(), p.getPower(), p.getAgility(),
+                controller.getGold(), controller.getBackpackSize()));
+
+        Item weapon = p.getCurrentWeapon();
+        tg.putString(2, y++, "Оружие: " + (weapon != null ? weapon.toString() : "нет"));
+        tg.putString(2, y, "WASD — движение   H J K E — инвентарь   Q — выход");
+    }
+
+    private void showAndUseInventory() {
+        List<Item> items = controller.getBackpackItems();
+        if (items.isEmpty()) {
+            drawAll();
+            tg.putString(30, 20, "Рюкзак пуст!");
+            try { screen.refresh(); Thread.sleep(800); } catch (Exception ignored) {}
+            return;
+        }
+
+        drawAll();
+        int startY = 15;
+        tg.putString(28, startY - 1, "══════ РЮКЗАК ══════");
+        for (int i = 0; i < items.size(); i++) {
+            tg.putString(30, startY + i, (i + 1) + ". " + items.get(i));
+        }
+        tg.putString(25, startY + items.size() + 1,
+                "Нажмите 1-" + items.size() + " • другая клавиша — отмена");
+
+        try {
+            screen.refresh();
+            KeyStroke key = screen.readInput();
+            if (key != null && key.getCharacter() >= '1' && key.getCharacter() <= '9') {
+                int idx = key.getCharacter() - '0';
+                if (idx <= items.size()) {
+                    controller.useItemFromBackpack(idx);  // ← только через контроллер!
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private char getSymbol(CellTypes type, boolean isPlayer) {
+        if (isPlayer) return '@';
+        return switch (type) {
+            case WALL -> '#'; case ROOM, ROAD -> '.';
+            case DOOR -> '+'; case NEXT_LEVEL -> '>';
+            case FOOD -> '%'; case POTION -> '!';
+            case SCROLL -> '?'; case WEAPON -> '(';
+            case GOLD -> '$';
+            case ZOMBIE -> 'z'; case VAMPIRE -> 'V';
+            case GHOST -> 'G'; case OGRE -> 'O';
+            case SNAKE -> 'S';
+            default -> ' ';
+        };
+    }
+
+    private TextColor getColor(CellTypes type) {
+        return switch (type) {
+            case ZOMBIE -> TextColor.ANSI.GREEN;
+            case VAMPIRE -> TextColor.ANSI.RED;
+            case GHOST -> TextColor.ANSI.WHITE;
+            case OGRE -> TextColor.ANSI.YELLOW;
+            case SNAKE -> TextColor.ANSI.CYAN;
+            case GOLD, NEXT_LEVEL -> TextColor.ANSI.MAGENTA;
+            case FOOD -> TextColor.ANSI.YELLOW;
+            case POTION -> TextColor.ANSI.BLUE;
+            case SCROLL -> TextColor.ANSI.CYAN;
+            case WEAPON -> TextColor.ANSI.GREEN;
+            default -> TextColor.ANSI.DEFAULT;
+        };
+    }
+}

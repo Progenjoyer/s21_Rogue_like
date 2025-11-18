@@ -14,9 +14,10 @@ public class Backpack {
     public Backpack() {
     }
 
-    public void addItem(Item item) {
-        if (items.size() < MAX_ITEMS)
-            items.add(item);
+    public boolean addItem(Item item) {
+        if (isFull()) return false;
+        items.add(item);
+        return true;
     }
 
     public void addGold(int amount) {
@@ -44,5 +45,9 @@ public class Backpack {
 
     public boolean isFull() {
         return items.size() >= MAX_ITEMS;
+    }
+
+    public List<Item> getAllItems() {
+        return new ArrayList<>(items);
     }
 }

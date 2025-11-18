@@ -1,10 +1,14 @@
 package s21.domain;
 
+import s21.domain.entity.Items.Item;
+import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Direction;
 
+import java.util.List;
+
 public class Controller {
-    private Model model;
+    private final Model model;
 
     public Controller(Model model) {
         this.model = model;
@@ -18,23 +22,51 @@ public class Controller {
         model.nextLevel();
     }
 
-    public void moveCreatures() {
-        model.moveCreatures();
+    public void movePlayer(Direction direction) {
+        model.movePlayer(direction);  // ход игрока
+        model.moveCreatures(); // враги ходят после хода игрока
     }
 
-    public void movePlayer(Direction direction) {
-        model.movePlayer(direction);
+    public void useItemFromBackpack(int index) {
+        Player player = model.getPlayer();
+        player.getBackpack().useItem(player, index);
     }
 
     public CellTypes[][] goalFieldPrint() {
         return model.goalFieldPrint();
     }
 
-    public boolean gameOver() {
+    public boolean isGameOver() {
         return model.gameOver();
     }
 
+    public CellTypes[][] getFieldForRender() {
+        return model.goalFieldPrint();
+    }
 
+    public Player getPlayer() {
+        return model.getPlayer();
+    }
 
+    public int getLevel() {
+        return model.getLevel();
+    }
 
+    public List<Item> getBackpackItems() {
+        return model.getPlayer().getBackpack().getAllItems();
+    }
+
+    public int getBackpackSize() {
+        return model.getPlayer().getBackpack().size();
+    }
+
+    public int getGold() {
+        return model.getPlayer().getBackpack().getGold();
+    }
+
+    public boolean isOnNextLevelStair() {
+        Player p = model.getPlayer();
+        CellTypes under = model.goalFieldPrint()[p.getPosition().y()][p.getPosition().x()];
+        return under == CellTypes.NEXT_LEVEL;
+    }
 }
