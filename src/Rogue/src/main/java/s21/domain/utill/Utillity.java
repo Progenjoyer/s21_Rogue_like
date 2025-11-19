@@ -8,7 +8,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class Utillity {
     public static final int GAME_WIDTH = 90;
-    public static final int GAME_HEIGHT = 45;
+    public static final int GAME_HEIGHT = 42;
     public static final int ZONE_WIDTH = GAME_WIDTH / 3;
     public static final int ZONE_HEIGHT = GAME_HEIGHT / 3;
     public static final int MIN_ROOM_WIDTH = 5;
@@ -37,6 +37,12 @@ public class Utillity {
 
     public static int manhattan(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+    }
+
+    public static int getZone(int x, int y) {
+        int col = Math.min(x / ZONE_WIDTH, 2);
+        int row = Math.min(y / ZONE_HEIGHT, 2);
+        return row * 3 + col;
     }
 
     public static boolean inRange(Position position) {
@@ -112,8 +118,6 @@ public class Utillity {
         return possible.get(idx);
     }
 
-
-
     public static List<Position> neighborsCell(Position p, boolean allowDiagonal) {
         List<Position> list = new ArrayList<>(allowDiagonal ? 8 : 4);
         list.add(p.up());
@@ -163,7 +167,7 @@ public class Utillity {
 
     public static boolean checkStep(int x, int y, Field currentField) {
         try {
-            return currentField.getCell(x, y) != CellTypes.ROOM && currentField.getCell(x, y) != CellTypes.DOOR;
+            return currentField.getCell(x, y) != CellTypes.WALL && currentField.getCell(x, y) != CellTypes.DOOR;
         } catch (Exception e) {
             return false;
         }
@@ -175,6 +179,7 @@ public class Utillity {
             try {
                 if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.ROOM) return true;
                 if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.DOOR) return true;
+                if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.WALL) return true;
             } catch (Exception ignored) {}
         }
         return false;

@@ -64,15 +64,34 @@ public class Field {
     }
 
     public void addRoomToField(Room room) {
-        for (int y = room.getY(); y < room.getY() + room.getHeight(); y++) {
-            for (int x = room.getX(); x < room.getX() + room.getWidth(); x++) {
+        int startX = room.getX();
+        int startY = room.getY();
+        int width = room.getWidth();
+        int height = room.getHeight();
+        int endX = startX + width - 1;
+        int endY = startY + height - 1;
+        for (int y = startY; y <= endY; y++) {
+            for (int x = startX; x <= endX; x++) {
+                if (!Utillity.inRange(new Position(x, y))) continue;
+                if (y == startY || y == endY ||
+                        x == startX || x == endX) {
+                    field[y][x] = CellTypes.WALL;
+                }
+            }
+        }
+        for (int y = startY + 1; y < endY; y++) {
+            for (int x = startX + 1; x < endX; x++) {
+                if (!Utillity.inRange(new Position(x, y))) continue;
                 field[y][x] = CellTypes.ROOM;
             }
         }
         for (Door door : room.getDoors()) {
-            field[door.y][door.x] = CellTypes.DOOR;
+            if (Utillity.inRange(new Position(door.x, door.y))) {
+                field[door.y][door.x] = CellTypes.DOOR;
+            }
         }
     }
+
 
     public void addCorridorToField(List<int[]> path) {
         for (int[] point : path) {
@@ -168,6 +187,32 @@ public class Field {
         for (Enemy enemy : enemies) {
             enemy.move();
         }
+    }
+
+    //если player не на клатке road то он по любому в комнате
+    public void discoverCells(Player player) {
+        int x = player.getPosition().x();
+        int y = player.getPosition().y();
+        //getclosecells = visibillty.See;
+        int roomkey = -1;
+        if (getField()[y][x] != CellTypes.ROAD) {
+            roomkey = Utillity.getZone(x, y);
+        }
+        if (roomkey != -1) {
+            Room room = rooms.get(roomkey);
+            int rx = room.getX();
+            int ry = room.getY();
+            //for (rx, rx < room.getWidth(), ++) {
+            //    for (ry, ry < room.getWidth(), ++) {
+            //        seeField[y][x] = Visibillty.SEE;
+            //    }
+            //}
+        }
+    }
+
+    public void updateSeeField() {
+        //updateDiscoveredCells();
+        discoverCells(player);//тут и ближни клетки и клетки комнаты
     }
 
     public Player getPlayer() { return player;}

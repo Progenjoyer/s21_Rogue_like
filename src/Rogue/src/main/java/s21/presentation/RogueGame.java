@@ -13,23 +13,24 @@ import s21.domain.entity.Items.Item;
 import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Direction;
+import s21.domain.utill.Utillity;
 
 import java.io.IOException;
 import java.util.List;
 
 public class RogueGame {
-    private static final int MAP_HEIGHT = 40;
-
     private final Screen screen;
     private final TextGraphics tg;
     private final Controller controller;
 
     public RogueGame() throws IOException {
         Terminal terminal = new DefaultTerminalFactory()
-                .setInitialTerminalSize(new TerminalSize(90, 45))
+                .setInitialTerminalSize(new TerminalSize(120, 45))  // было 90×45
                 .createTerminal();
         screen = new TerminalScreen(terminal);
         screen.startScreen();
+        screen.doResizeIfNecessary();   // ← ОБЯЗАТЕЛЬНО
+
         tg = screen.newTextGraphics();
 
         Model model = new Model();
@@ -87,9 +88,8 @@ public class RogueGame {
     private void drawMap() {
         CellTypes[][] field = controller.getFieldForRender();
         Player player = controller.getPlayer();
-
-        for (int y = 0; y < field.length && y < MAP_HEIGHT; y++) {
-            for (int x = 0; x < field[y].length; x++) {
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
                 boolean isPlayer = (x == player.getPosition().x() && y == player.getPosition().y());
                 char sym = getSymbol(field[y][x], isPlayer);
                 tg.setForegroundColor(getColor(field[y][x]));
@@ -100,16 +100,25 @@ public class RogueGame {
 
     private void drawStatusBar() {
         Player p = controller.getPlayer();
-        int y = MAP_HEIGHT + 1;
-        tg.drawLine(0, y - 1, 89, y - 1, '─');
-
-        tg.putString(2, y++,String.format("Уровень: %d    Здоровье: %d/%d    Сила: %d    Ловкость: %d    Золото: %d    Рюкзак: %d/9",
-                controller.getLevel(), p.getHealth(), p.getMaxHealth(), p.getPower(), p.getAgility(),
-                controller.getGold(), controller.getBackpackSize()));
-
+        int x = Utillity.GAME_WIDTH + 2;
+        int y = 1;
+        tg.drawLine(Utillity.GAME_WIDTH, 0, Utillity.GAME_WIDTH, Utillity.GAME_HEIGHT - 1, '│');
+        tg.putString(x, y++, "=== ИНФО ===");
+        tg.putString(x, y++, String.format("Уровень: %d", controller.getLevel()));
+        tg.putString(x, y++, String.format("HP: %d/%d", p.getHealth(), p.getMaxHealth()));
+        tg.putString(x, y++, String.format("Сила: %d", p.getPower()));
+        tg.putString(x, y++, String.format("Ловкость: %d", p.getAgility()));
+        tg.putString(x, y++, String.format("Золото: %d", controller.getGold()));
+        tg.putString(x, y++, String.format("Рюкзак: %d/9", controller.getBackpackSize()));
+        y++;
+        tg.putString(x, y++, "=== Управление ===");
+        tg.putString(x, y++, "WASD — движение");
+        tg.putString(x, y++, "H J K E — инвентарь");
+        tg.putString(x, y++, "Q — выход");
+        y++;
         Item weapon = p.getCurrentWeapon();
-        tg.putString(2, y++, "Оружие: " + (weapon != null ? weapon.toString() : "нет"));
-        tg.putString(2, y, "WASD — движение   H J K E — инвентарь   Q — выход");
+        tg.putString(x, y++, "Оружие:");
+        tg.putString(x, y++, weapon != null ? weapon.toString() : "нет");
     }
 
     private void showAndUseInventory() {
@@ -120,7 +129,6 @@ public class RogueGame {
             try { screen.refresh(); Thread.sleep(800); } catch (Exception ignored) {}
             return;
         }
-
         drawAll();
         int startY = 15;
         tg.putString(28, startY - 1, "══════ РЮКЗАК ══════");
