@@ -32,7 +32,7 @@ public class Model {
     }
 
     public CellTypes[][] goalFieldPrint() {
-        return field.getField(); //как видимость добавлю поменяю
+        return field.getPrintField();
     }
 
     public boolean gameOver() {

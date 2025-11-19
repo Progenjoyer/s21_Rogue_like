@@ -43,6 +43,7 @@ public class Field {
 
     public void updateField() {
         initField();
+        initSeeField();
         for (Room room : getRooms().values()) {
             addRoomToField(room);
         }
@@ -154,7 +155,7 @@ public class Field {
             field[y][x] = CellTypes.FOOD;
         }
     }
-    // ошибки потом исправлю
+
     public void startPlayerPosition() {
         for (Room room : rooms.values()) {
             if (room.getStartRoom()) {
@@ -163,7 +164,6 @@ public class Field {
                 if (player == null) {
                     player = new Player(2, 2, 2, 2, new Position(startX, startY), this);
                     field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
-                    //player = new Player();
                 } else {
                     player.setPosition(new Position(startX, startY));
                     field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
@@ -189,30 +189,90 @@ public class Field {
         }
     }
 
-    //если player не на клатке road то он по любому в комнате
+    // В классе Field
+// ... (остальные поля и методы)
+
+    public void initSeeField() {
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
+                seeField[y][x] = CellTypes.HIDE; // Инициализируем всё как скрытое
+            }
+        }
+    }
+
     public void discoverCells(Player player) {
+        if (player == null || player.getPosition() == null) return;
+
         int x = player.getPosition().x();
         int y = player.getPosition().y();
-        //getclosecells = visibillty.See;
-        int roomkey = -1;
-        if (getField()[y][x] != CellTypes.ROAD) {
-            roomkey = Utillity.getZone(x, y);
+
+        // 1. Исследуем соседние клетки (включая диагонали)
+        List<Position> neighboursCells = Utillity.neighborsCell(player.getPosition(), true);
+        for (Position neighbourCell : neighboursCells) {
+            // Проверяем, в пределах ли поле
+            if (Utillity.inRange(neighbourCell)) {
+                // Помечаем соседнюю клетку как "видимую" или "исследуемую"
+                seeField[neighbourCell.y()][neighbourCell.x()] = CellTypes.SEE;
+            }
         }
-        if (roomkey != -1) {
-            Room room = rooms.get(roomkey);
-            int rx = room.getX();
-            int ry = room.getY();
-            //for (rx, rx < room.getWidth(), ++) {
-            //    for (ry, ry < room.getWidth(), ++) {
-            //        seeField[y][x] = Visibillty.SEE;
-            //    }
-            //}
+
+        // 2. Исследуем комнату, если игрок не в коридоре
+        int roomKey = -1;
+        if (getField()[y][x] != CellTypes.ROAD && getField()[y][x] != CellTypes.DOOR) { // Также учитываем двери как часть "не-комнаты"?
+            roomKey = Utillity.getZone(x, y); // Предполагаем, что getZone возвращает ID комнаты
+        }
+
+        if (roomKey != -1) {
+            Room room = rooms.get(roomKey);
+            if (room != null) {
+                int roomStartX = room.getX();
+                int roomStartY = room.getY();
+                int roomEndX = roomStartX + room.getWidth() - 1;
+                int roomEndY = roomStartY + room.getHeight() - 1;
+
+                // Проходим по всем клеткам комнаты
+                for (int ry = roomStartY; ry <= roomEndY; ry++) {
+                    for (int rx = roomStartX; rx <= roomEndX; rx++) {
+                        Position roomPos = new Position(rx, ry);
+                        // Проверяем, в пределах ли поле (обычно да, но на всякий случай)
+                        if (Utillity.inRange(roomPos)) {
+                            // Помечаем клетку комнаты как "видимую"
+                            seeField[ry][rx] = CellTypes.SEE;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public void updateDiscoveredCells() {
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
+                // Если клетка была "увидена" (SEE), помечаем её как "исследованную" (DISCOVERED)
+                if (seeField[y][x] == CellTypes.SEE) {
+                    seeField[y][x] = CellTypes.DISCOVERED;
+                }
+            }
         }
     }
 
     public void updateSeeField() {
-        //updateDiscoveredCells();
-        discoverCells(player);//тут и ближни клетки и клетки комнаты
+        updateDiscoveredCells();
+        discoverCells(player);
+    }
+
+    public void updateToPrintField() {
+        updateSeeField();
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
+                CellTypes knownStatus = seeField[y][x];
+                if (knownStatus == CellTypes.DISCOVERED || knownStatus == CellTypes.SEE) {
+                    toPrint[y][x] = field[y][x];
+                } else {
+                    toPrint[y][x] = knownStatus;
+                }
+            }
+        }
     }
 
     public Player getPlayer() { return player;}
@@ -228,6 +288,10 @@ public class Field {
     }
     public List<List<int[]>> getCorridors() {
         return corridors;
+    }
+    public CellTypes[][] getPrintField() {
+        updateToPrintField();
+        return toPrint;
     }
     public Set<Integer> getConnections() { return connections; }
     public CellTypes getCell(int x, int y) { return field[y][x];}

@@ -25,7 +25,7 @@ public class RogueGame {
 
     public RogueGame() throws IOException {
         Terminal terminal = new DefaultTerminalFactory()
-                .setInitialTerminalSize(new TerminalSize(120, 45))  // было 90×45
+                .setInitialTerminalSize(new TerminalSize(120, 45))
                 .createTerminal();
         screen = new TerminalScreen(terminal);
         screen.startScreen();
