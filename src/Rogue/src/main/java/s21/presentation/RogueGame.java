@@ -29,7 +29,7 @@ public class RogueGame {
                 .createTerminal();
         screen = new TerminalScreen(terminal);
         screen.startScreen();
-        screen.doResizeIfNecessary();   // ← ОБЯЗАТЕЛЬНО
+        screen.doResizeIfNecessary();
 
         tg = screen.newTextGraphics();
 

@@ -45,6 +45,17 @@ public class Utillity {
         return row * 3 + col;
     }
 
+    public static CellTypes[][] copyField(CellTypes[][] field) {
+        CellTypes[][] copy = new CellTypes[field.length][];
+        for (int i = 0; i < field.length; i++) {
+            if (field[i] != null) {
+                copy[i] = field[i].clone();
+            } else {
+                copy[i] = null;
+            }
+        }
+        return copy;
+    }
     public static boolean inRange(Position position) {
         if (position == null) {
             return false;

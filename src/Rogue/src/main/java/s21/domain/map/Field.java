@@ -276,12 +276,19 @@ public class Field {
     }
 
     public Player getPlayer() { return player;}
+    public void setPlayer(Player player) { this.player = player;}
     public int getLevel() {
         return level;
     }
 
     public CellTypes[][] getField() {
         return field;
+    }
+    public CellTypes[][] getSeeField() {
+        return seeField;
+    }
+    public CellTypes[][] getToPrintField() {
+        return toPrint;
     }
     public Map<Integer, Room> getRooms() {
         return rooms;

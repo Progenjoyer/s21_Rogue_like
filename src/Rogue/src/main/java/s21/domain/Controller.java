@@ -23,8 +23,8 @@ public class Controller {
     }
 
     public void movePlayer(Direction direction) {
-        model.movePlayer(direction);  // ход игрока
-        model.moveCreatures(); // враги ходят после хода игрока
+        model.movePlayer(direction);
+        model.moveCreatures();
     }
 
     public void useItemFromBackpack(int index) {

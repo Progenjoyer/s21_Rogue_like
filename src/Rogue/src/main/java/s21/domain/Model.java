@@ -1,5 +1,6 @@
 package s21.domain;
 
+import s21.datalayer.GameData;
 import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Direction;
@@ -9,10 +10,12 @@ import s21.domain.map.Field;
 public class Model {
     private Field field;
     private GenerateMap map;
+    private GameData data;
 
     public Model() {
         field = new Field();
         map = new GenerateMap(field);
+        data = new GameData(field);
     }
 
     public void createGame() {
