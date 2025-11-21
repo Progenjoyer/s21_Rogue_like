@@ -21,7 +21,9 @@ import java.util.List;
 public class RogueGame {
     private final Screen screen;
     private final TextGraphics tg;
+    private final Model model;
     private final Controller controller;
+    private final Menu menu;
 
     public RogueGame() throws IOException {
         Terminal terminal = new DefaultTerminalFactory()
@@ -30,15 +32,26 @@ public class RogueGame {
         screen = new TerminalScreen(terminal);
         screen.startScreen();
         screen.doResizeIfNecessary();
-
         tg = screen.newTextGraphics();
-
-        Model model = new Model();
+        model = new Model();
         controller = new Controller(model);
-        controller.createGame();
+        menu = new Menu();
     }
 
     public void run() throws IOException {
+        int menuChoice = menu.showAndWait(screen, tg);
+        if (menuChoice == Menu.NEW_GAME) {
+            controller.createGame();
+    } else if (menuChoice == Menu.LOAD_GAME) {
+            // controller.loadGame();
+        } else if (menuChoice == Menu.SCOREBOARD) {
+            // controller.getRecords();
+            // showrecordTable()
+        } else {
+            screen.stopScreen();
+            return;
+        }
+
         while (true) {
             drawAll();
 

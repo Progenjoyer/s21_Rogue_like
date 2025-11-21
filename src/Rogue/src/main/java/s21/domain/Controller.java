@@ -32,10 +32,6 @@ public class Controller {
         player.getBackpack().useItem(player, index);
     }
 
-    public CellTypes[][] goalFieldPrint() {
-        return model.goalFieldPrint();
-    }
-
     public boolean isGameOver() {
         return model.gameOver();
     }
