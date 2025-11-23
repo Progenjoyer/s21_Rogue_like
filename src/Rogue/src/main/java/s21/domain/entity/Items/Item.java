@@ -40,4 +40,18 @@ public abstract class Item {
 
     public abstract void useItem(Player player);
 
+    public String getDisplayName() {
+        return switch (type) {
+            case FOOD -> "Еда (+" + value + " HP)";
+            case POTION -> "Эликсир (+" + value + " к хар-кам)";
+            case SCROLL -> "Свиток (+" + value + " к хар-кам)";
+            case WEAPON -> "Оружие (+" + ((Weapon)this).getPowerBonus() + " силы)";
+        };
+    }
+
+    @Override
+    public String toString() {
+        return getDisplayName();
+    }
+
 }

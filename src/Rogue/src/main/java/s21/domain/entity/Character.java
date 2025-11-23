@@ -29,7 +29,7 @@ public abstract class Character {
             case DOWN -> position.down();
             case LEFT -> position.left();
             case RIGHT -> position.right();
-            default -> throw new IllegalArgumentException("Invalid direction");
+            default -> position;
         };
         if (Utillity.canMove(newPosition, getField())) {
             this.position = newPosition;

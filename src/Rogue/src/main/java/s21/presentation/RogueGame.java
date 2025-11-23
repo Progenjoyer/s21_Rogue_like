@@ -58,9 +58,10 @@ public class RogueGame {
                 controller.movePlayer(dir);
             }
 
-            if (ch == 'h' || ch == 'j' || ch == 'k' || ch == 'e') {
-                showAndUseInventory();
-            }
+            if (ch == 'h') useWeapon();
+            else if (ch == 'j') useFood();
+            else if (ch == 'k') usePotion();
+            else if (ch == 'e') useScroll();
 
             if (controller.isGameOver()) {
                 drawAll();
@@ -103,40 +104,110 @@ public class RogueGame {
         int y = MAP_HEIGHT + 1;
         tg.drawLine(0, y - 1, 89, y - 1, '─');
 
-        tg.putString(2, y++,String.format("Уровень: %d    Здоровье: %d/%d    Сила: %d    Ловкость: %d    Золото: %d    Рюкзак: %d/9",
+        tg.putString(2, y++,String.format("Уровень: %d    Здоровье: %d/%d    Сила: %d    Ловкость: %d    Золото: %d    Рюкзак: %d",
                 controller.getLevel(), p.getHealth(), p.getMaxHealth(), p.getPower(), p.getAgility(),
                 controller.getGold(), controller.getBackpackSize()));
 
         Item weapon = p.getCurrentWeapon();
         tg.putString(2, y++, "Оружие: " + (weapon != null ? weapon.toString() : "нет"));
-        tg.putString(2, y, "WASD — движение   H J K E — инвентарь   Q — выход");
+        tg.putString(2, y, "WASD-движение  H-оружие  J-еда  K-эликсиры  E-свитки  Q-выход");
     }
 
-    private void showAndUseInventory() {
-        List<Item> items = controller.getBackpackItems();
-        if (items.isEmpty()) {
-            drawAll();
-            tg.putString(30, 20, "Рюкзак пуст!");
-            try { screen.refresh(); Thread.sleep(800); } catch (Exception ignored) {}
+    private void useFood() {
+        useItemType(controller.getFoodList(), "ЕДА", TextColor.ANSI.YELLOW, 'j');
+    }
+
+    private void usePotion() {
+        useItemType(controller.getPotionsList(), "ЭЛИКСИРЫ", TextColor.ANSI.BLUE, 'k');
+    }
+
+    private void useScroll() {
+        useItemType(controller.getScrollsList(), "СВИТКИ", TextColor.ANSI.CYAN, 'e');
+    }
+
+    private void useWeapon() {
+        List<Item> weapons = controller.getWeaponsList();
+        if (weapons.isEmpty()) {
+            //showMessage("Нет оружия в рюкзаке!");
             return;
         }
 
         drawAll();
-        int startY = 15;
-        tg.putString(28, startY - 1, "══════ РЮКЗАК ══════");
-        for (int i = 0; i < items.size(); i++) {
-            tg.putString(30, startY + i, (i + 1) + ". " + items.get(i));
+        int startY = 12;
+        int startX = 25;
+
+        tg.putString(startX, startY - 2, "╔══════════════════════════╗");
+        tg.putString(startX, startY - 1, "║         ОРУЖИЕ          ║");
+        tg.putString(startX, startY,     "╠══════════════════════════╣");
+
+        for (int i = 0; i < weapons.size(); i++) {
+            tg.setForegroundColor(TextColor.ANSI.GREEN);
+            String itemText = String.format("║ %d. %-20s ║", i + 1, weapons.get(i).getDisplayName());
+            tg.putString(startX, startY + i + 1, itemText);
+            tg.setForegroundColor(TextColor.ANSI.DEFAULT);
         }
-        tg.putString(25, startY + items.size() + 1,
-                "Нажмите 1-" + items.size() + " • другая клавиша — отмена");
+
+        int bottomY = startY + weapons.size() + 1;
+        tg.putString(startX, bottomY,     "╠══════════════════════════╣");
+        tg.putString(startX, bottomY + 1, "║ 1-9 - выбрать оружие     ║");
+        tg.putString(startX, bottomY + 2, "║ другая клавиша - отмена  ║");
+        tg.putString(startX, bottomY + 3, "╚══════════════════════════╝");
+
+        try {
+            screen.refresh();
+            KeyStroke key = screen.readInput();
+            if (key != null) {
+                char choice = key.getCharacter();
+                if (choice == '0') {
+                    // Снять текущее оружие
+                    controller.getPlayer().setCurrentWeapon(null);
+                } else if (choice >= '1' && choice <= '9') {
+                    int idx = choice - '1'; // 0-based index
+                    if (idx < weapons.size()) {
+                        controller.useItemFromBackpack(Item.ItemType.WEAPON, idx);
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void useItemType(List<Item> items, String title, TextColor color, char typeKey) {
+        if (items.isEmpty()) {
+            //showMessage("Нет " + title.toLowerCase() + " в рюкзаке!");
+            return;
+        }
+
+        drawAll();
+        int startY = 12;
+        int startX = 25;
+
+        tg.putString(startX, startY - 2, "╔══════════════════════════╗");
+        tg.putString(startX, startY - 1, String.format("║        %-15s ║", title));
+        tg.putString(startX, startY,     "╠══════════════════════════╣");
+
+        for (int i = 0; i < items.size(); i++) {
+            tg.setForegroundColor(color);
+            String itemText = String.format("║ %d. %-20s ║", i + 1, items.get(i).getDisplayName());
+            tg.putString(startX, startY + i + 1, itemText);
+            tg.setForegroundColor(TextColor.ANSI.DEFAULT);
+        }
+
+        tg.putString(startX, startY + items.size() + 1, "╠══════════════════════════╣");
+        tg.putString(startX, startY + items.size() + 2, "║ 1-9 - использовать       ║");
+        tg.putString(startX, startY + items.size() + 3, "║ другая клавиша - отмена  ║");
+        tg.putString(startX, startY + items.size() + 4, "╚══════════════════════════╝");
 
         try {
             screen.refresh();
             KeyStroke key = screen.readInput();
             if (key != null && key.getCharacter() >= '1' && key.getCharacter() <= '9') {
-                int idx = key.getCharacter() - '0';
-                if (idx <= items.size()) {
-                    controller.useItemFromBackpack(idx);  // ← только через контроллер!
+                int idx = key.getCharacter() - '1';
+                if (idx < items.size()) {
+                    switch (typeKey) {
+                        case 'j' -> controller.useItemFromBackpack(Item.ItemType.FOOD, idx);
+                        case 'k' -> controller.useItemFromBackpack(Item.ItemType.POTION, idx);
+                        case 'e' -> controller.useItemFromBackpack(Item.ItemType.SCROLL, idx);
+                    }
                 }
             }
         } catch (Exception ignored) {}

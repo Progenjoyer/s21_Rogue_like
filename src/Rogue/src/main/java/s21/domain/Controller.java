@@ -27,9 +27,9 @@ public class Controller {
         model.moveCreatures(); // враги ходят после хода игрока
     }
 
-    public void useItemFromBackpack(int index) {
+    public void useItemFromBackpack(Item.ItemType type, int index) {
         Player player = model.getPlayer();
-        player.getBackpack().useItem(player, index);
+        player.getBackpack().useItem(player, type, index);
     }
 
     public CellTypes[][] goalFieldPrint() {
@@ -52,9 +52,9 @@ public class Controller {
         return model.getLevel();
     }
 
-    public List<Item> getBackpackItems() {
-        return model.getPlayer().getBackpack().getAllItems();
-    }
+//    public List<Item> getBackpackItems() {
+//        return model.getPlayer().getBackpack().getAllItems();
+//    }
 
     public int getBackpackSize() {
         return model.getPlayer().getBackpack().size();
@@ -68,5 +68,21 @@ public class Controller {
         Player p = model.getPlayer();
         CellTypes under = model.goalFieldPrint()[p.getPosition().y()][p.getPosition().x()];
         return under == CellTypes.NEXT_LEVEL;
+    }
+
+    public List<Item> getFoodList() {
+        return model.getPlayer().getBackpack().getFood();
+    }
+
+    public List<Item> getPotionsList() {
+        return model.getPlayer().getBackpack().getPotions();
+    }
+
+    public List<Item> getScrollsList() {
+        return model.getPlayer().getBackpack().getScrolls();
+    }
+
+    public List<Item> getWeaponsList() {
+        return model.getPlayer().getBackpack().getWeapons();
     }
 }

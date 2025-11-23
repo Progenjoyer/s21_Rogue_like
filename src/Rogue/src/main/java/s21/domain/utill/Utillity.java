@@ -53,7 +53,8 @@ public class Utillity {
         return cellType == CellTypes.DOOR ||
                 cellType == CellTypes.ROAD ||
                 cellType == CellTypes.ROOM ||
-                cellType == CellTypes.NEXT_LEVEL;
+                cellType == CellTypes.NEXT_LEVEL ||
+                field.isItemCell(position.x(), position.y());
     }
 
     public static boolean isCornerRoom(int roomId) {

@@ -419,7 +419,9 @@ public class GenerateMap {
                 continue;
             }
             Position spawnPos = pickRandomFreeCell(freeCells);
-            Potion potion = new Potion(1, spawnPos);
+            int baseValue = 2 + currentField.getLevel() / 3;
+            int value = Utillity.random(baseValue, baseValue + 3);
+            Potion potion = new Potion(value, spawnPos);
             currentField.getPotions().add(potion);
             int newCount = roomPotionCount.get(room) + 1;
             roomPotionCount.put(room, newCount);
@@ -451,7 +453,9 @@ public class GenerateMap {
                 continue;
             }
             Position spawnPos = pickRandomFreeCell(freeCells);
-            Food food = new Food(1, spawnPos);
+            int baseValue = 2 + currentField.getLevel() / 3;
+            int value = Utillity.random(baseValue, baseValue + 3);
+            Food food = new Food(value, spawnPos);
             currentField.getFood().add(food);
             int newCount = roomCount.get(room) + 1;
             roomCount.put(room, newCount);
@@ -483,7 +487,9 @@ public class GenerateMap {
                 continue;
             }
             Position spawnPos = pickRandomFreeCell(freeCells);
-            Scroll scroll = new Scroll(1, spawnPos);
+            int baseValue = 2 + currentField.getLevel() / 3;
+            int value = Utillity.random(baseValue, baseValue + 3);
+            Scroll scroll = new Scroll(value, spawnPos);
             currentField.getScrolls().add(scroll);
             int newCount = roomCount.get(room) + 1;
             roomCount.put(room, newCount);
