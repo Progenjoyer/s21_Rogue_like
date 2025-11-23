@@ -379,6 +379,7 @@ public class GenerateMap {
         }
         List<Room> roomPool = new ArrayList<>(roomWeaponCount.keySet());
         Collections.shuffle(roomPool);
+        Weapon.WeaponType[] allWeaponTypes = Weapon.WeaponType.values();
         for (int i = 0; i < countWeapons && !roomPool.isEmpty(); i++) {
             Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
             List<Position> freeCells = collectFreeCellsInRoom(room);
@@ -387,7 +388,9 @@ public class GenerateMap {
                 continue;
             }
             Position spawnPos = pickRandomFreeCell(freeCells);
-            Weapon weapon = new Weapon(1, spawnPos);
+            int randomIndex = Utillity.random(0, allWeaponTypes.length - 1);
+            Weapon.WeaponType randomWeaponType = allWeaponTypes[randomIndex];
+            Weapon weapon = new Weapon(randomWeaponType, spawnPos);
             currentField.getWeapons().add(weapon);
             int newCount = roomWeaponCount.get(room) + 1;
             roomWeaponCount.put(room, newCount);

@@ -159,10 +159,9 @@ public class RogueGame {
             if (key != null) {
                 char choice = key.getCharacter();
                 if (choice == '0') {
-                    // Снять текущее оружие
                     controller.getPlayer().setCurrentWeapon(null);
                 } else if (choice >= '1' && choice <= '9') {
-                    int idx = choice - '1'; // 0-based index
+                    int idx = choice - '1';
                     if (idx < weapons.size()) {
                         controller.useItemFromBackpack(Item.ItemType.WEAPON, idx);
                     }

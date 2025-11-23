@@ -20,6 +20,7 @@ public class Model {
     }
 
     public void nextLevel() {
+        field.getPlayer().resetTempEffects();
         map.generateMap();
     }
 
