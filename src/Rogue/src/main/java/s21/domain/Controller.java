@@ -32,6 +32,14 @@ public class Controller {
         player.getBackpack().useItem(player, index);
     }
 
+    public boolean loadGame() {
+        return model.loadGame();
+    }
+
+    public void saveGame() {
+        model.saveGame();
+    }
+
     public boolean isGameOver() {
         return model.gameOver();
     }

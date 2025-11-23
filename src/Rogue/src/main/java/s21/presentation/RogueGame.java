@@ -43,7 +43,7 @@ public class RogueGame {
         if (menuChoice == Menu.NEW_GAME) {
             controller.createGame();
     } else if (menuChoice == Menu.LOAD_GAME) {
-            // controller.loadGame();
+            controller.loadGame();
         } else if (menuChoice == Menu.SCOREBOARD) {
             // controller.getRecords();
             // showrecordTable()
@@ -59,7 +59,14 @@ public class RogueGame {
             if (key == null) continue;
 
             char ch = Character.toLowerCase(key.getCharacter());
-            if (ch == 'q') break;
+
+            // === Выход с сохранением ===
+            if (ch == 'q') {
+                if (!controller.isGameOver()) {
+                    controller.saveGame(); // тут ошибка
+                }
+                break;
+            }
 
             Direction dir = switch (ch) {
                 case 'w' -> Direction.UP;
@@ -70,22 +77,27 @@ public class RogueGame {
             };
             if (dir != null) {
                 controller.movePlayer(dir);
+                // После хода — можно сохранить (опционально), но обычно не нужно
             }
 
             if (ch == 'h' || ch == 'j' || ch == 'k' || ch == 'e') {
                 showAndUseInventory();
             }
 
+            // === Переход на следующий уровень + сохранение ===
+            if (controller.isOnNextLevelStair()) {
+                controller.saveGame(); // Сохраняем текущий прогресс
+                controller.nextLevel();
+            }
+
+            // === Проверка смерти (без сохранения!) ===
             if (controller.isGameOver()) {
                 drawAll();
                 tg.putString(25, 20, "=== GAME OVER === Нажмите любую клавишу...");
                 screen.refresh();
                 screen.readInput();
+                // После смерти НЕ сохраняем!
                 break;
-            }
-
-            if (controller.isOnNextLevelStair()) {
-                controller.nextLevel();
             }
         }
         screen.stopScreen();

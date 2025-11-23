@@ -1,6 +1,7 @@
 package s21.domain;
 
 import s21.datalayer.GameData;
+import s21.datalayer.JsonLoader;
 import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Direction;
@@ -15,11 +16,27 @@ public class Model {
     public Model() {
         field = new Field();
         map = new GenerateMap(field);
-        data = new GameData(field);
+        data = new GameData();
     }
 
     public void createGame() {
         map.generateMap();
+    }
+
+    public boolean loadGame() {
+        GameData loadedData = JsonLoader.loadGame();
+        if (loadedData == null) {
+            return false;
+        }
+        data = loadedData;
+        data.restoreToField(field);
+        // НЕ вызываем field.updateField() — это уничтожит загруженное состояние!
+        return true;
+    }
+
+    public void saveGame() {
+        //data.updateFromField(field); // ← ОБЯЗАТЕЛЬНО!
+        JsonLoader.saveGame(data);
     }
 
     public void nextLevel() {

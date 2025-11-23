@@ -277,10 +277,49 @@ public class Field {
 
     public Player getPlayer() { return player;}
     public void setPlayer(Player player) { this.player = player;}
+
+    public void setSeeField(CellTypes[][] seeField) {
+        if (seeField == null || seeField.length != Utillity.GAME_HEIGHT) {
+            throw new IllegalArgumentException("Invalid seeField dimensions");
+        }
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            if (seeField[y] == null || seeField[y].length != Utillity.GAME_WIDTH) {
+                throw new IllegalArgumentException("Invalid seeField row dimensions at row " + y);
+            }
+            System.arraycopy(seeField[y], 0, this.seeField[y], 0, Utillity.GAME_WIDTH);
+        }
+    }
+
+    public void setToPrint(CellTypes[][] toPrint) {
+        if (toPrint == null || toPrint.length != Utillity.GAME_HEIGHT) {
+            throw new IllegalArgumentException("Invalid toPrint dimensions");
+        }
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            if (toPrint[y] == null || toPrint[y].length != Utillity.GAME_WIDTH) {
+                throw new IllegalArgumentException("Invalid toPrint row dimensions at row " + y);
+            }
+            System.arraycopy(toPrint[y], 0, this.toPrint[y], 0, Utillity.GAME_WIDTH);
+        }
+    }
+
+    public void setField(CellTypes[][] field) {
+        if (field == null || field.length != Utillity.GAME_HEIGHT) {
+            throw new IllegalArgumentException("Invalid field dimensions");
+        }
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            if (field[y] == null || field[y].length != Utillity.GAME_WIDTH) {
+                throw new IllegalArgumentException("Invalid field row dimensions at row " + y);
+            }
+            System.arraycopy(field[y], 0, this.field[y], 0, Utillity.GAME_WIDTH);
+        }
+    }
+
     public int getLevel() {
         return level;
     }
-
+    public void setLevel(int level) {
+        this.level = level;
+    }
     public CellTypes[][] getField() {
         return field;
     }

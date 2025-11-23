@@ -11,29 +11,29 @@ import s21.domain.map.Room;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Utillity;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class GameData {
+
     private CellTypes[][] field;
     private CellTypes[][] seeField;
     private CellTypes[][] toPrint;
+
     private Map<Integer, Room> rooms;
     private Set<Integer> connections;
     private List<List<int[]>> corridors;
+
     private ArrayList<Enemy> enemies;
     private ArrayList<Weapon> weapons;
     private ArrayList<Food> food;
     private ArrayList<Scroll> scrolls;
     private ArrayList<Potion> potions;
+
     private Player player;
     private int level;
-    
-    public GameData(Field field) {
+
+    /** ОБЯЗАТЕЛЕН для Gson */
+    public GameData() {
         this.rooms = new HashMap<>();
         this.connections = new HashSet<>();
         this.corridors = new ArrayList<>();
@@ -42,76 +42,116 @@ public class GameData {
         this.food = new ArrayList<>();
         this.scrolls = new ArrayList<>();
         this.potions = new ArrayList<>();
-        this.field = new CellTypes[0][0];
-        this.seeField = new CellTypes[0][0];
-        this.toPrint = new CellTypes[0][0];
         this.level = 1;
-        updateGameData(field);
     }
-    
-    public void updateGameData(Field field) {
+
+    public void updateFromField(Field field) {
         this.level = field.getLevel();
+
         this.field = Utillity.copyField(field.getField());
         this.seeField = Utillity.copyField(field.getSeeField());
         this.toPrint = Utillity.copyField(field.getToPrintField());
-        this.rooms.clear();
-        this.rooms.putAll(field.getRooms());
-        this.connections.clear();
-        this.connections.addAll(field.getConnections());
-        this.corridors.clear();
+
+        this.rooms = new HashMap<>(field.getRooms());
+        this.connections = new HashSet<>(field.getConnections());
+
+        this.corridors = new ArrayList<>();
         for (List<int[]> path : field.getCorridors()) {
-            List<int[]> copiedPath = new ArrayList<>();
-            for (int[] point : path) {
-                copiedPath.add(point.clone());
-            }
-            this.corridors.add(copiedPath);
+            List<int[]> newPath = new ArrayList<>();
+            for (int[] p : path) newPath.add(p.clone());
+            this.corridors.add(newPath);
         }
-        this.enemies.clear();
-        this.enemies.addAll(field.getEnemies());
-        this.weapons.clear();
-        this.weapons.addAll(field.getWeapons());
-        this.food.clear();
-        this.food.addAll(field.getFood());
-        this.scrolls.clear();
-        this.scrolls.addAll(field.getScrolls());
-        this.potions.clear();
-        this.potions.addAll(field.getPotions());
+
+        this.enemies = new ArrayList<>(field.getEnemies());
+        this.weapons = new ArrayList<>(field.getWeapons());
+        this.food = new ArrayList<>(field.getFood());
+        this.scrolls = new ArrayList<>(field.getScrolls());
+        this.potions = new ArrayList<>(field.getPotions());
+
         this.player = field.getPlayer();
     }
 
-   
-    public void setFromGameData(Field field) {
-        if (this.field != null) {
-            for (int y = 0; y < Math.min(field.getField().length, this.field.length); y++) {
-                System.arraycopy(this.field[y], 0, field.getField()[y], 0, Math.min(field.getField()[y].length, this.field[y].length));
-            }
-        }
-        if (this.seeField != null) {
-            for (int y = 0; y < Math.min(field.getSeeField().length, this.seeField.length); y++) {
-                System.arraycopy(this.seeField[y], 0, field.getSeeField()[y], 0, Math.min(field.getSeeField()[y].length, this.seeField[y].length));
-            }
-        }
-        if (this.toPrint != null) {
-            for (int y = 0; y < Math.min(field.getToPrintField().length, this.toPrint.length); y++) {
-                System.arraycopy(this.toPrint[y], 0, field.getToPrintField()[y], 0, Math.min(field.getToPrintField()[y].length, this.toPrint[y].length));
-            }
-        }
+    public void restoreToField(Field field) {
+
+        if (this.field != null)
+            field.setField(Utillity.copyField(this.field));
+
+        if (this.seeField != null)
+            field.setSeeField(Utillity.copyField(this.seeField));
+
+        if (this.toPrint != null)
+            field.setToPrint(Utillity.copyField(this.toPrint));
+
         field.getRooms().clear();
         field.getRooms().putAll(this.rooms);
+
         field.getConnections().clear();
         field.getConnections().addAll(this.connections);
+
         field.getCorridors().clear();
-        field.getCorridors().addAll(this.corridors);
+        for (List<int[]> path : this.corridors) {
+            List<int[]> newPath = new ArrayList<>();
+            for (int[] p : path) newPath.add(p.clone());
+            field.getCorridors().add(newPath);
+        }
+
         field.getEnemies().clear();
         field.getEnemies().addAll(this.enemies);
+
         field.getWeapons().clear();
         field.getWeapons().addAll(this.weapons);
+
         field.getFood().clear();
         field.getFood().addAll(this.food);
+
         field.getScrolls().clear();
         field.getScrolls().addAll(this.scrolls);
+
         field.getPotions().clear();
         field.getPotions().addAll(this.potions);
+
         field.setPlayer(this.player);
+        field.setLevel(this.level);
     }
+
+    /* ======= GETTERS / SETTERS (обязательно для Gson) ======= */
+
+    public CellTypes[][] getField() { return field; }
+    public void setField(CellTypes[][] field) { this.field = field; }
+
+    public CellTypes[][] getSeeField() { return seeField; }
+    public void setSeeField(CellTypes[][] seeField) { this.seeField = seeField; }
+
+    public CellTypes[][] getToPrint() { return toPrint; }
+    public void setToPrint(CellTypes[][] toPrint) { this.toPrint = toPrint; }
+
+    public Map<Integer, Room> getRooms() { return rooms; }
+    public void setRooms(Map<Integer, Room> rooms) { this.rooms = rooms; }
+
+    public Set<Integer> getConnections() { return connections; }
+    public void setConnections(Set<Integer> connections) { this.connections = connections; }
+
+    public List<List<int[]>> getCorridors() { return corridors; }
+    public void setCorridors(List<List<int[]>> corridors) { this.corridors = corridors; }
+
+    public ArrayList<Enemy> getEnemies() { return enemies; }
+    public void setEnemies(ArrayList<Enemy> enemies) { this.enemies = enemies; }
+
+    public ArrayList<Weapon> getWeapons() { return weapons; }
+    public void setWeapons(ArrayList<Weapon> weapons) { this.weapons = weapons; }
+
+    public ArrayList<Food> getFood() { return food; }
+    public void setFood(ArrayList<Food> food) { this.food = food; }
+
+    public ArrayList<Scroll> getScrolls() { return scrolls; }
+    public void setScrolls(ArrayList<Scroll> scrolls) { this.scrolls = scrolls; }
+
+    public ArrayList<Potion> getPotions() { return potions; }
+    public void setPotions(ArrayList<Potion> potions) { this.potions = potions; }
+
+    public Player getPlayer() { return player; }
+    public void setPlayer(Player player) { this.player = player; }
+
+    public int getLevel() { return level; }
+    public void setLevel(int level) { this.level = level; }
 }
