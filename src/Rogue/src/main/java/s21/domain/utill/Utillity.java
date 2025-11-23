@@ -64,15 +64,62 @@ public class Utillity {
                 position.y() >= 0 && position.y() < Utillity.GAME_HEIGHT;
     }
 
-    public static boolean canMove(Position position, Field field) {
-        if (!inRange(position)) { return false; }
-        CellTypes cellType = field.getCell(position.x(), position.y());
-        return cellType == CellTypes.DOOR ||
-                cellType == CellTypes.ROAD ||
-                cellType == CellTypes.ROOM ||
-                cellType == CellTypes.NEXT_LEVEL;
+    public static List<Position> neighborsCell(Position p, boolean allowDiagonal) {
+        List<Position> list = new ArrayList<>(allowDiagonal ? 8 : 4);
+        list.add(p.up());
+        list.add(p.down());
+        list.add(p.left());
+        list.add(p.right());
+        if (allowDiagonal) {
+            list.add(new Position(p.x() - 1, p.y() - 1));
+            list.add(new Position(p.x() + 1, p.y() - 1));
+            list.add(new Position(p.x() - 1, p.y() + 1));
+            list.add(new Position(p.x() + 1, p.y() + 1));
+        }
+        return list;
     }
 
+    public static Direction getRandomDirection(Position pos, Field field, boolean allowDiagonal) {
+        List<Position> neigh = Utillity.neighborsCell(pos, allowDiagonal);
+        List<Direction> possible = new ArrayList<>(8);
+        for (Position p : neigh) {
+            if (!Utillity.canMove(p, field)) continue;
+            int dx = p.x() - pos.x();
+            int dy = p.y() - pos.y();
+            if (dx == 0 && dy == -1) possible.add(Direction.UP);
+            else if (dx == 0 && dy == 1) possible.add(Direction.DOWN);
+            else if (dx == -1 && dy == 0) possible.add(Direction.LEFT);
+            else if (dx == 1 && dy == 0) possible.add(Direction.RIGHT);
+            else if (dx == -1 && dy == -1) possible.add(Direction.UPLEFT);
+            else if (dx == 1 && dy == -1) possible.add(Direction.UPRIGHT);
+            else if (dx == -1 && dy == 1) possible.add(Direction.DOWNLEFT);
+            else if (dx == 1 && dy == 1) possible.add(Direction.DOWNRIGHT);
+        }
+        if (possible.isEmpty()) return null;
+        int idx = Utillity.random(0, possible.size() - 1);
+        return possible.get(idx);
+    }
+
+    public static boolean canMove(Position position, Field field) {
+        if (!inRange(position)) {
+            return false;
+        }
+        CellTypes cellType = field.getCell(position.x(), position.y());
+        return switch (cellType) {
+            case ROAD,
+                 ROOM,
+                 DOOR,
+                 NEXT_LEVEL,
+                 POTION,
+                 FOOD,
+                 SCROLL,
+                 WEAPON,
+                 GOLD -> true;
+            default -> false;
+        };
+    }
+
+    // FOR Generating Map
     public static boolean isCornerRoom(int roomId) {
         return switch (roomId) {
             case 0, 2, 6, 8 -> true;
@@ -99,51 +146,6 @@ public class Utillity {
         };
     }
 
-    public static List<Integer> getNeighbors(int key) {
-        List<Integer> neighbors = new ArrayList<>();
-        if (key % 3 != 0) neighbors.add(key - 1); // слева
-        if (key % 3 != 2) neighbors.add(key + 1); // справа
-        if (key >= 3) neighbors.add(key - 3);     // сверху
-        if (key <= 5) neighbors.add(key + 3);     // снизу
-        return neighbors;
-    }
-
-    public static Direction getRandomDirection(Position pos, Field field, boolean allowDiagonal) {
-        List<Position> neigh = Utillity.neighborsCell(pos, allowDiagonal);
-        List<Direction> possible = new ArrayList<>(8);
-        for (Position p : neigh) {
-            if (!Utillity.canMove(p, field)) continue;
-            int dx = p.x() - pos.x();
-            int dy = p.y() - pos.y();
-            if (dx == 0 && dy == -1) possible.add(Direction.UP);
-            else if (dx == 0 && dy == 1) possible.add(Direction.DOWN);
-            else if (dx == -1 && dy == 0) possible.add(Direction.LEFT);
-            else if (dx == 1 && dy == 0) possible.add(Direction.RIGHT);
-            else if (dx == -1 && dy == -1) possible.add(Direction.UPLEFT);
-            else if (dx == 1 && dy == -1) possible.add(Direction.UPRIGHT);
-            else if (dx == -1 && dy == 1) possible.add(Direction.DOWNLEFT);
-            else if (dx == 1 && dy == 1) possible.add(Direction.DOWNRIGHT);
-        }
-        if (possible.isEmpty()) return null;
-        int idx = Utillity.random(0, possible.size() - 1);
-        return possible.get(idx);
-    }
-
-    public static List<Position> neighborsCell(Position p, boolean allowDiagonal) {
-        List<Position> list = new ArrayList<>(allowDiagonal ? 8 : 4);
-        list.add(p.up());
-        list.add(p.down());
-        list.add(p.left());
-        list.add(p.right());
-        if (allowDiagonal) {
-            list.add(new Position(p.x() - 1, p.y() - 1));
-            list.add(new Position(p.x() + 1, p.y() - 1));
-            list.add(new Position(p.x() - 1, p.y() + 1));
-            list.add(new Position(p.x() + 1, p.y() + 1));
-        }
-        return list;
-    }
-
     public static Set<Sides> getAllowedDoorSides(int roomId) {
         Set<Sides> allowed = new HashSet<>();
         List<Integer> neigh = getNeighbors(roomId);
@@ -157,6 +159,16 @@ public class Utillity {
             }
         }
         return allowed;
+    }
+
+
+    public static List<Integer> getNeighbors(int key) {
+        List<Integer> neighbors = new ArrayList<>();
+        if (key % 3 != 0) neighbors.add(key - 1); // слева
+        if (key % 3 != 2) neighbors.add(key + 1); // справа
+        if (key >= 3) neighbors.add(key - 3);     // сверху
+        if (key <= 5) neighbors.add(key + 3);     // снизу
+        return neighbors;
     }
 
     public static boolean isVertical(int roomA, int roomB) {

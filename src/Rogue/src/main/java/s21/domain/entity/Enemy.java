@@ -81,24 +81,11 @@ public class Enemy extends Character {
         super.moveCharacter();
     }
 
-
     public EnemyType getType() {
         return type;
     }
 
     public int getHostility() {
         return hostility;
-    }
-
-    @Override
-    public String getDisplaySymbol() {
-        switch (type) {
-            case ZOMBIE: return "Z";
-            case VAMPIRE: return "V";
-            case GHOST: return "G";
-            case OGRE: return "O";
-            case SNAKE: return "S";
-            default: return "E";
-        }
     }
 }

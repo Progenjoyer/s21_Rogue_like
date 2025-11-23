@@ -55,9 +55,4 @@ public class Player extends Character {
     public void setCurrentWeapon(Weapon currentWeapon) {
         this.currentWeapon = currentWeapon;
     }
-
-    @Override
-    public String getDisplaySymbol() {
-        return "@";
-    }
 }
