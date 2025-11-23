@@ -72,49 +72,37 @@ public class GameData {
     }
 
     public void restoreToField(Field field) {
-
-        if (this.field != null)
-            field.setField(Utillity.copyField(this.field));
-
-        if (this.seeField != null)
-            field.setSeeField(Utillity.copyField(this.seeField));
-
-        if (this.toPrint != null)
-            field.setToPrint(Utillity.copyField(this.toPrint));
-
+        field.setLevel(this.level);
+        field.setField(Utillity.copyField(this.field));
+        field.setSeeField(Utillity.copyField(this.seeField));
+        field.setToPrint(Utillity.copyField(this.toPrint));
         field.getRooms().clear();
         field.getRooms().putAll(this.rooms);
-
         field.getConnections().clear();
         field.getConnections().addAll(this.connections);
-
         field.getCorridors().clear();
         for (List<int[]> path : this.corridors) {
             List<int[]> newPath = new ArrayList<>();
             for (int[] p : path) newPath.add(p.clone());
             field.getCorridors().add(newPath);
         }
-
+        Player p = this.player;
+        p.setField(field);
+        field.setPlayer(p);
         field.getEnemies().clear();
-        field.getEnemies().addAll(this.enemies);
-
+        for (Enemy e : this.enemies) {
+            e.setField(field);
+            field.setEnemy(e);
+        }
         field.getWeapons().clear();
         field.getWeapons().addAll(this.weapons);
-
         field.getFood().clear();
         field.getFood().addAll(this.food);
-
         field.getScrolls().clear();
         field.getScrolls().addAll(this.scrolls);
-
         field.getPotions().clear();
         field.getPotions().addAll(this.potions);
-
-        field.setPlayer(this.player);
-        field.setLevel(this.level);
     }
-
-    /* ======= GETTERS / SETTERS (обязательно для Gson) ======= */
 
     public CellTypes[][] getField() { return field; }
     public void setField(CellTypes[][] field) { this.field = field; }

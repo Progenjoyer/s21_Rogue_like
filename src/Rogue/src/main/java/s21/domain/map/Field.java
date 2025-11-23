@@ -167,7 +167,7 @@ public class Field {
                 } else {
                     player.setPosition(new Position(startX, startY));
                     field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
-                    field[startY][startY] = CellTypes.PERSON;
+                    field[startY][startX] = CellTypes.PERSON;
                 }
             }
             if (room.getEndRoom()) {
@@ -319,6 +319,9 @@ public class Field {
     }
     public void setLevel(int level) {
         this.level = level;
+    }
+    public void setEnemy(Enemy enemy) {
+        this.enemies.add(enemy);
     }
     public CellTypes[][] getField() {
         return field;

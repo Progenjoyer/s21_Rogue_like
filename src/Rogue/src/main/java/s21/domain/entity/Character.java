@@ -5,7 +5,7 @@ import s21.domain.utill.Utillity;
 import s21.domain.map.Field;
 
 public abstract class Character {
-    protected Field field;
+    protected transient Field field;
     protected int health;  // здоровье
     protected int maxHealth;
     protected int power;  // сила

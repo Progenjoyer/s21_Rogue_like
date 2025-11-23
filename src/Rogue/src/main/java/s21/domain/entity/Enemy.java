@@ -1,6 +1,7 @@
 package s21.domain.entity;
 
 import s21.domain.map.Field;
+import s21.domain.utill.Direction;
 import s21.domain.utill.Utillity;
 
 import java.util.List;
@@ -74,9 +75,12 @@ public class Enemy extends Character {
     }
 
     public void randomMove() {
-        setDirection(Utillity.getRandomDirection(this.getPosition(), field, getType() == EnemyType.SNAKE));
+        Direction d = Utillity.getRandomDirection(this.getPosition(), field, getType() == EnemyType.SNAKE);
+        if (d == null) return;
+        setDirection(d);
         super.moveCharacter();
     }
+
 
     public EnemyType getType() {
         return type;

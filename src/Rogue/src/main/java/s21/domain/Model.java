@@ -30,12 +30,11 @@ public class Model {
         }
         data = loadedData;
         data.restoreToField(field);
-        // НЕ вызываем field.updateField() — это уничтожит загруженное состояние!
         return true;
     }
 
     public void saveGame() {
-        //data.updateFromField(field); // ← ОБЯЗАТЕЛЬНО!
+        data.updateFromField(field); // тут ошибка
         JsonLoader.saveGame(data);
     }
 

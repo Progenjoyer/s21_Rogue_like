@@ -15,8 +15,6 @@ public class JsonLoader {
             .setPrettyPrinting()
             .create();
 
-    /* ======================== SAVE GAME ======================== */
-
     public static void saveGame(GameData data) {
         try (FileWriter w = new FileWriter(SAVE_FILE)) {
             gson.toJson(data, w);
@@ -32,8 +30,6 @@ public class JsonLoader {
             return null;
         }
     }
-
-    /* ======================== SCOREBOARD ======================== */
 
     public static class ScoreRecord {
         public int level;
