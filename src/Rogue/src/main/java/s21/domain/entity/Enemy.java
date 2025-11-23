@@ -58,8 +58,12 @@ public class Enemy extends Character {
     public void move() {
         Position start = this.getPosition();
         Position end = field.getPlayer().getPosition();
+        System.out.println("just move" + getType());
         List<Position> path = PathFinder.findPath(field.getField(), start, end, getType() == EnemyType.SNAKE);
         if (hostility > path.size()) {
+            System.out.println("path size = " + path.size());
+            System.out.println("hostility = " + hostility);
+            System.out.println("Enemy to Player" + getType());
            moveToPlayer();
         }
         else {
@@ -75,11 +79,36 @@ public class Enemy extends Character {
     }
 
     public void randomMove() {
-        Direction d = Utillity.getRandomDirection(this.getPosition(), field, getType() == EnemyType.SNAKE);
-        if (d == null) return;
+        Position pos = this.getPosition();
+        Direction d = Utillity.getRandomDirection(pos, field, getType() == EnemyType.SNAKE);
+        System.out.println("Enemy " + getType() + " at " + pos + " picked direction: " + d);
+        if (d == null) {
+            System.out.println(" -> no possible directions (all blocked)");
+            return;
+        }
+        Position target = switch (d) {
+            case UP -> pos.up();
+            case DOWN -> pos.down();
+            case LEFT -> pos.left();
+            case RIGHT -> pos.right();
+            case UPLEFT -> new Position(pos.x() - 1, pos.y() - 1);
+            case UPRIGHT -> new Position(pos.x() + 1, pos.y() - 1);
+            case DOWNLEFT -> new Position(pos.x() - 1, pos.y() + 1);
+            case DOWNRIGHT -> new Position(pos.x() + 1, pos.y() + 1);
+            default -> pos;
+        };
+        System.out.println(" -> target cell type: " + field.getCell(target.x(), target.y()));
         setDirection(d);
-        super.moveCharacter();
+        try {
+            super.moveCharacter();
+        } catch (Exception ex) {
+            System.out.println(" -> moveCharacter threw: " + ex);
+            return;
+        }
+        Position now = getPosition();
+        System.out.println(" -> after move: " + now);
     }
+
 
     public EnemyType getType() {
         return type;

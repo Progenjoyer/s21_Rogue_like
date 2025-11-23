@@ -5,6 +5,7 @@ import s21.domain.entity.Items.Food;
 import s21.domain.entity.Items.Potion;
 import s21.domain.entity.Items.Scroll;
 import s21.domain.entity.Items.Weapon;
+import s21.domain.entity.Player;
 import s21.domain.entity.Position;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Utillity;
@@ -28,7 +29,7 @@ public class GenerateMap {
         generateStartEndRoom();
         generateRoads();
         generateEnemies();
-        currentField.startPlayerPosition();
+        startPlayerPosition();
         generateWeapons();
         generatePotions();
         generateFood();
@@ -293,6 +294,30 @@ public class GenerateMap {
         return new int[]{cx, cy};
     }
 
+    public void startPlayerPosition() {
+        for (Room room : currentField.getRooms().values()) {
+            if (room.getStartRoom()) {
+                int startX = room.getX() + room.getWidth() / 2;
+                int startY = room.getY() + room.getHeight() / 2;
+                if (currentField.getPlayer() == null) {
+                    Player newPlayer = new Player(2, 2, 2, 2, new Position(startX, startY), currentField);
+                    currentField.setPlayer(newPlayer);
+                } else {
+                    Position pos = new Position(startX, startY);
+                    currentField.getPlayer().setPosition(pos);
+                }
+            }
+            if (room.getEndRoom()) {
+                int posX = room.getX() + room.getWidth() / 2;
+                int posY = room.getY() + room.getHeight() / 2;
+                if (Utillity.inRange(new Position(posX, posY))) {
+                    currentField.getField()[posY][posX] = CellTypes.NEXT_LEVEL;
+                }
+            }
+        }
+    }
+
+
     public void generateEnemies() {
         int minEnemies = Utillity.MIN_ENEMIES + (currentField.getLevel() - 1) * Utillity.LEVEL_INCREASE;
         int maxEnemies = (int) (minEnemies + minEnemies * 0.5);
@@ -320,7 +345,7 @@ public class GenerateMap {
             int maxHp = hp;
             int power = 3 + lvl;
             int agility = 2 + lvl / 2;
-            int hostility = Utillity.random(30, 90);
+            int hostility = 2;
 
             Enemy enemy = new Enemy(type, hp, maxHp, power, agility, hostility, spawnPos, currentField);
             currentField.getEnemies().add(enemy);

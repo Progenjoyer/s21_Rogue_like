@@ -22,6 +22,7 @@ public abstract class Character {
         this.field = field;
     }
 
+    // В классе Character
     protected void moveCharacter() {
         Direction direction = getDirection();
         Position newPosition = switch (direction) {
@@ -29,13 +30,19 @@ public abstract class Character {
             case DOWN -> position.down();
             case LEFT -> position.left();
             case RIGHT -> position.right();
-            default -> throw new IllegalArgumentException("Invalid direction");
+            case UPLEFT -> new Position(position.x() - 1, position.y() - 1);
+            case UPRIGHT -> new Position(position.x() + 1, position.y() - 1);
+            case DOWNLEFT -> new Position(position.x() - 1, position.y() + 1);
+            case DOWNRIGHT -> new Position(position.x() + 1, position.y() + 1);
+            default -> {yield position;}
         };
+        if (newPosition.equals(position)) return;
         if (Utillity.canMove(newPosition, getField())) {
             this.position = newPosition;
             this.direction = direction;
         }
     }
+
 
     public abstract int calculateDamage();
 

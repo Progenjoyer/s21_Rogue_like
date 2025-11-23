@@ -51,23 +51,17 @@ public class RogueGame {
             screen.stopScreen();
             return;
         }
-
         while (true) {
             drawAll();
-
             KeyStroke key = screen.readInput();
             if (key == null) continue;
-
             char ch = Character.toLowerCase(key.getCharacter());
-
-            // === Выход с сохранением ===
             if (ch == 'q') {
                 if (!controller.isGameOver()) {
-                    controller.saveGame(); // тут ошибка
+                    controller.saveGame();
                 }
                 break;
             }
-
             Direction dir = switch (ch) {
                 case 'w' -> Direction.UP;
                 case 's' -> Direction.DOWN;
@@ -77,9 +71,7 @@ public class RogueGame {
             };
             if (dir != null) {
                 controller.movePlayer(dir);
-                // После хода — можно сохранить (опционально), но обычно не нужно
             }
-
             if (ch == 'h' || ch == 'j' || ch == 'k' || ch == 'e') {
                 showAndUseInventory();
             }
@@ -169,7 +161,7 @@ public class RogueGame {
             if (key != null && key.getCharacter() >= '1' && key.getCharacter() <= '9') {
                 int idx = key.getCharacter() - '0';
                 if (idx <= items.size()) {
-                    controller.useItemFromBackpack(idx);  // ← только через контроллер!
+                    controller.useItemFromBackpack(idx);
                 }
             }
         } catch (Exception ignored) {}

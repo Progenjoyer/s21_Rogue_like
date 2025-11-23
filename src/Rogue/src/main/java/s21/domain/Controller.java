@@ -1,5 +1,6 @@
 package s21.domain;
 
+import s21.domain.entity.Enemy;
 import s21.domain.entity.Items.Item;
 import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
@@ -27,6 +28,7 @@ public class Controller {
         model.moveCreatures();
     }
 
+
     public void useItemFromBackpack(int index) {
         Player player = model.getPlayer();
         player.getBackpack().useItem(player, index);
@@ -51,6 +53,8 @@ public class Controller {
     public Player getPlayer() {
         return model.getPlayer();
     }
+
+    public List<Enemy> getEnemies() { return model.getEnemies(); }
 
     public int getLevel() {
         return model.getLevel();

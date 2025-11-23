@@ -48,7 +48,7 @@ public class Field {
             addRoomToField(room);
         }
         addCorridorsToField();
-        startPlayerPosition();
+        addPlayerToField();
         addEnemiesToField();
         addWeaponsToField();
         addFoodToField();
@@ -110,6 +110,12 @@ public class Field {
         }
     }
 
+    public void addPlayerToField() {
+        int x = player.getPosition().x();
+        int y = player.getPosition().y();
+        field[y][x] = CellTypes.PERSON;
+    }
+
     public void addEnemiesToField() {
         for (Enemy enemy : enemies) {
             int x = enemy.getPosition().x();
@@ -156,28 +162,6 @@ public class Field {
         }
     }
 
-    public void startPlayerPosition() {
-        for (Room room : rooms.values()) {
-            if (room.getStartRoom()) {
-                int startX = room.getX() + room.getWidth() / 2;
-                int startY = room.getY() + room.getHeight() / 2;
-                if (player == null) {
-                    player = new Player(2, 2, 2, 2, new Position(startX, startY), this);
-                    field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
-                } else {
-                    player.setPosition(new Position(startX, startY));
-                    field[player.getPosition().y()][player.getPosition().x()] = CellTypes.PERSON;
-                    field[startY][startX] = CellTypes.PERSON;
-                }
-            }
-            if (room.getEndRoom()) {
-                int posX = room.getX() + room.getWidth() / 2;
-                int posY = room.getY() + room.getHeight() / 2;
-                field[posY][posX] = CellTypes.NEXT_LEVEL;
-            }
-        }
-    }
-
     public void movePlayer(Direction direction) {
         player.setDirection(direction);
         player.move();
@@ -187,10 +171,8 @@ public class Field {
         for (Enemy enemy : enemies) {
             enemy.move();
         }
+        updateField();
     }
-
-    // В классе Field
-// ... (остальные поля и методы)
 
     public void initSeeField() {
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
@@ -202,21 +184,15 @@ public class Field {
 
     public void discoverCells(Player player) {
         if (player == null || player.getPosition() == null) return;
-
         int x = player.getPosition().x();
         int y = player.getPosition().y();
-
-        // 1. Исследуем соседние клетки (включая диагонали)
         List<Position> neighboursCells = Utillity.neighborsCell(player.getPosition(), true);
         for (Position neighbourCell : neighboursCells) {
-            // Проверяем, в пределах ли поле
             if (Utillity.inRange(neighbourCell)) {
                 // Помечаем соседнюю клетку как "видимую" или "исследуемую"
                 seeField[neighbourCell.y()][neighbourCell.x()] = CellTypes.SEE;
             }
         }
-
-        // 2. Исследуем комнату, если игрок не в коридоре
         int roomKey = -1;
         if (getField()[y][x] != CellTypes.ROAD && getField()[y][x] != CellTypes.DOOR) { // Также учитываем двери как часть "не-комнаты"?
             roomKey = Utillity.getZone(x, y); // Предполагаем, что getZone возвращает ID комнаты
@@ -248,7 +224,6 @@ public class Field {
     public void updateDiscoveredCells() {
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
             for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
-                // Если клетка была "увидена" (SEE), помечаем её как "исследованную" (DISCOVERED)
                 if (seeField[y][x] == CellTypes.SEE) {
                     seeField[y][x] = CellTypes.DISCOVERED;
                 }
