@@ -69,28 +69,21 @@ public class RogueGame {
                 case 'd' -> Direction.RIGHT;
                 default -> null;
             };
-            if (dir != null) {
-                controller.movePlayer(dir);
-            }
-
+            if (dir != null) controller.movePlayer(dir);
             if (ch == 'h') useWeapon();
             else if (ch == 'j') useFood();
             else if (ch == 'k') usePotion();
             else if (ch == 'e') useScroll();
 
-            // === Переход на следующий уровень + сохранение ===
             if (controller.isOnNextLevelStair()) {
                 controller.saveGame(); // Сохраняем текущий прогресс
                 controller.nextLevel();
             }
-
-            // === Проверка смерти (без сохранения!) ===
             if (controller.isGameOver()) {
                 drawAll();
                 tg.putString(25, 20, "=== GAME OVER === Нажмите любую клавишу...");
                 screen.refresh();
                 screen.readInput();
-                // После смерти НЕ сохраняем!
                 break;
             }
         }
@@ -128,11 +121,14 @@ public class RogueGame {
         tg.putString(x, y++, String.format("Сила: %d", p.getPower()));
         tg.putString(x, y++, String.format("Ловкость: %d", p.getAgility()));
         tg.putString(x, y++, String.format("Золото: %d", controller.getGold()));
-        tg.putString(x, y++, String.format("Рюкзак: %d/9", controller.getBackpackSize()));
+        tg.putString(x, y++, String.format("Рюкзак: %d", controller.getBackpackSize()));
         y++;
         tg.putString(x, y++, "=== Управление ===");
         tg.putString(x, y++, "WASD — движение");
-        tg.putString(x, y++, "H J K E — инвентарь");
+        tg.putString(x, y++, "H — оружие");
+        tg.putString(x, y++, "J — еда");
+        tg.putString(x, y++, "K — эликсиры");
+        tg.putString(x, y++, "E — свитки");
         tg.putString(x, y++, "Q — выход");
         y++;
         Item weapon = p.getCurrentWeapon();

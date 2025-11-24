@@ -66,6 +66,28 @@ public class Utillity {
                 position.y() >= 0 && position.y() < Utillity.GAME_HEIGHT;
     }
 
+    public static Direction getRandomDirection(Position pos, Field field, boolean allowDiagonal) {
+        List<Position> neigh = Utillity.neighborsCell(pos, allowDiagonal);
+        List<Direction> possible = new ArrayList<>(8);
+        for (Position p : neigh) {
+            if (!Utillity.canMove(p, field)) continue;
+            int dx = p.x() - pos.x();
+            int dy = p.y() - pos.y();
+            if (dx == 0 && dy == -1) possible.add(Direction.UP);
+            else if (dx == 0 && dy == 1) possible.add(Direction.DOWN);
+            else if (dx == -1 && dy == 0) possible.add(Direction.LEFT);
+            else if (dx == 1 && dy == 0) possible.add(Direction.RIGHT);
+            else if (dx == -1 && dy == -1) possible.add(Direction.UPLEFT);
+            else if (dx == 1 && dy == -1) possible.add(Direction.UPRIGHT);
+            else if (dx == -1 && dy == 1) possible.add(Direction.DOWNLEFT);
+            else if (dx == 1 && dy == 1) possible.add(Direction.DOWNRIGHT);
+        }
+        if (possible.isEmpty()) return null;
+        int idx = Utillity.random(0, possible.size() - 1);
+        return possible.get(idx);
+    }
+
+
     public static boolean canMove(Position position, Field field) {
         if (!inRange(position)) {
             return false;
@@ -78,6 +100,22 @@ public class Utillity {
                 field.isItemCell(position.x(), position.y());
     }
 
+    public static List<Position> neighborsCell(Position p, boolean allowDiagonal) {
+        List<Position> list = new ArrayList<>(allowDiagonal ? 8 : 4);
+        list.add(p.up());
+        list.add(p.down());
+        list.add(p.left());
+        list.add(p.right());
+        if (allowDiagonal) {
+            list.add(new Position(p.x() - 1, p.y() - 1));
+            list.add(new Position(p.x() + 1, p.y() - 1));
+            list.add(new Position(p.x() - 1, p.y() + 1));
+            list.add(new Position(p.x() + 1, p.y() + 1));
+        }
+        return list;
+    }
+
+    // FOR Generating Map
     public static boolean isCornerRoom(int roomId) {
         return switch (roomId) {
             case 0, 2, 6, 8 -> true;
@@ -91,161 +129,89 @@ public class Utillity {
             for (Door d : entry.getValue().getDoors()) {
                 if (d.x == x && d.y == y) return entry.getKey();
             }
-            public static List<Position> neighborsCell (Position p,boolean allowDiagonal){
-                List<Position> list = new ArrayList<>(allowDiagonal ? 8 : 4);
-                list.add(p.up());
-                list.add(p.down());
-                list.add(p.left());
-                list.add(p.right());
-                if (allowDiagonal) {
-                    list.add(new Position(p.x() - 1, p.y() - 1));
-                    list.add(new Position(p.x() + 1, p.y() - 1));
-                    list.add(new Position(p.x() - 1, p.y() + 1));
-                    list.add(new Position(p.x() + 1, p.y() + 1));
-                }
-        return list;
-            }
+        }
+        return -1;
+    }
 
-            public static Direction getRandomDirection (Position pos, Field field,boolean allowDiagonal){
-                List<Position> neigh = Utillity.neighborsCell(pos, allowDiagonal);
-                List<Direction> possible = new ArrayList<>(8);
-                for (Position p : neigh) {
-                    if (!Utillity.canMove(p, field)) continue;
-                    int dx = p.x() - pos.x();
-                    int dy = p.y() - pos.y();
-                    if (dx == 0 && dy == -1) possible.add(Direction.UP);
-                    else if (dx == 0 && dy == 1) possible.add(Direction.DOWN);
-                    else if (dx == -1 && dy == 0) possible.add(Direction.LEFT);
-                    else if (dx == 1 && dy == 0) possible.add(Direction.RIGHT);
-                    else if (dx == -1 && dy == -1) possible.add(Direction.UPLEFT);
-                    else if (dx == 1 && dy == -1) possible.add(Direction.UPRIGHT);
-                    else if (dx == -1 && dy == 1) possible.add(Direction.DOWNLEFT);
-                    else if (dx == 1 && dy == 1) possible.add(Direction.DOWNRIGHT);
-                }
-                if (possible.isEmpty()) return null;
-                int idx = Utillity.random(0, possible.size() - 1);
-                return possible.get(idx);
-            }
+    public static boolean areDoorsFacingEachOther(Door a, Door b) {
+        return switch (a.getSide()) {
+            case LEFT -> b.getSide() == Sides.RIGHT;
+            case RIGHT -> b.getSide() == Sides.LEFT;
+            case TOP -> b.getSide() == Sides.BOTTOM;
+            case BOTTOM -> b.getSide() == Sides.TOP;
+        };
+    }
 
-            public static boolean canMove (Position position, Field field){
-                if (!inRange(position)) {
-                    return false;
-                }
-                CellTypes cellType = field.getCell(position.x(), position.y());
-                return switch (cellType) {
-                    case ROAD,
-                         ROOM,
-                         DOOR,
-                         NEXT_LEVEL,
-                         POTION,
-                         FOOD,
-                         SCROLL,
-                         WEAPON,
-                         GOLD -> true;
-                    default -> false;
-                };
-            }
-
-            // FOR Generating Map
-            public static boolean isCornerRoom ( int roomId){
-                return switch (roomId) {
-                    case 0, 2, 6, 8 -> true;
-                    default -> false;
-                };
-            }
-
-            public static int findRoomByDoor ( int x, int y, Field currentField){
-                Map<Integer, Room> rooms = currentField.getRooms();
-                for (Map.Entry<Integer, Room> entry : rooms.entrySet()) {
-                    for (Door d : entry.getValue().getDoors()) {
-                        if (d.x == x && d.y == y) return entry.getKey();
-                    }
-                }
-                return -1;
-            }
-
-            public static boolean areDoorsFacingEachOther (Door a, Door b){
-                return switch (a.getSide()) {
-                    case LEFT -> b.getSide() == Sides.RIGHT;
-                    case RIGHT -> b.getSide() == Sides.LEFT;
-                    case TOP -> b.getSide() == Sides.BOTTOM;
-                    case BOTTOM -> b.getSide() == Sides.TOP;
-                };
-            }
-
-            public static Set<Sides> getAllowedDoorSides ( int roomId){
-                Set<Sides> allowed = new HashSet<>();
-                List<Integer> neigh = getNeighbors(roomId);
-                for (int n : neigh) {
-                    int delta = n - roomId;
-                    switch (delta) {
-                        case -1 -> allowed.add(Sides.LEFT);
-                        case 1 -> allowed.add(Sides.RIGHT);
-                        case -3 -> allowed.add(Sides.TOP);
-                        case 3 -> allowed.add(Sides.BOTTOM);
-                    }
-                }
-                return allowed;
-            }
-
-
-            public static List<Integer> getNeighbors ( int key){
-                List<Integer> neighbors = new ArrayList<>();
-                if (key % 3 != 0) neighbors.add(key - 1); // слева
-                if (key % 3 != 2) neighbors.add(key + 1); // справа
-                if (key >= 3) neighbors.add(key - 3);     // сверху
-                if (key <= 5) neighbors.add(key + 3);     // снизу
-                return neighbors;
-            }
-
-            public static boolean isVertical ( int roomA, int roomB){
-                return Math.abs(roomA - roomB) == 3;
-            }
-
-            public static boolean treatAsComplexEvenIfFacing ( int roomKey, int neighborKey, Door fromDoor){
-                boolean verticalNeighbors = isVertical(roomKey, neighborKey);
-                switch (fromDoor.getSide()) {
-                    case LEFT, RIGHT -> {
-                        if (verticalNeighbors) return true;
-                    }
-                    case TOP, BOTTOM -> {
-                        if (!verticalNeighbors) return true;
-                    }
-                }
-                return false;
-            }
-
-            public static boolean checkStep ( int x, int y, Field currentField){
-                try {
-                    return currentField.getCell(x, y) != CellTypes.WALL && currentField.getCell(x, y) != CellTypes.DOOR;
-                } catch (Exception e) {
-                    return false;
-                }
-            }
-
-            public static boolean isRoomNear ( int x, int y, Field currentField){
-                int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-                for (int[] d : dirs) {
-                    try {
-                        if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.ROOM) return true;
-                        if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.DOOR) return true;
-                        if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.WALL) return true;
-                    } catch (Exception ignored) {
-                    }
-                }
-                return false;
-            }
-
-            public static int[] offsetBySide (Door door){
-                int dx = 0, dy = 0;
-                switch (door.getSide()) {
-                    case LEFT -> dx = -1;
-                    case RIGHT -> dx = 1;
-                    case TOP -> dy = -1;
-                    case BOTTOM -> dy = 1;
-                }
-                return new int[]{door.x + dx, door.y + dy};
+    public static Set<Sides> getAllowedDoorSides(int roomId) {
+        Set<Sides> allowed = new HashSet<>();
+        List<Integer> neigh = getNeighbors(roomId);
+        for (int n : neigh) {
+            int delta = n - roomId;
+            switch (delta) {
+                case -1 -> allowed.add(Sides.LEFT);
+                case 1 -> allowed.add(Sides.RIGHT);
+                case -3 -> allowed.add(Sides.TOP);
+                case 3 -> allowed.add(Sides.BOTTOM);
             }
         }
+        return allowed;
+    }
+
+    public static List<Integer> getNeighbors(int key) {
+        List<Integer> neighbors = new ArrayList<>();
+        if (key % 3 != 0) neighbors.add(key - 1); // слева
+        if (key % 3 != 2) neighbors.add(key + 1); // справа
+        if (key >= 3) neighbors.add(key - 3);     // сверху
+        if (key <= 5) neighbors.add(key + 3);     // снизу
+        return neighbors;
+    }
+
+    public static boolean isVertical(int roomA, int roomB) {
+        return Math.abs(roomA - roomB) == 3;
+    }
+
+    public static boolean treatAsComplexEvenIfFacing(int roomKey, int neighborKey, Door fromDoor) {
+        boolean verticalNeighbors = isVertical(roomKey, neighborKey);
+        switch (fromDoor.getSide()) {
+            case LEFT, RIGHT -> {
+                if (verticalNeighbors) return true;
+            }
+            case TOP, BOTTOM -> {
+                if (!verticalNeighbors) return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean checkStep(int x, int y, Field currentField) {
+        try {
+            return currentField.getCell(x, y) != CellTypes.WALL && currentField.getCell(x, y) != CellTypes.DOOR;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean isRoomNear(int x, int y, Field currentField) {
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] d : dirs) {
+            try {
+                if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.ROOM) return true;
+                if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.DOOR) return true;
+                if (currentField.getCell(x + d[0], y + d[1]) == CellTypes.WALL) return true;
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
+    }
+
+    public static int[] offsetBySide(Door door) {
+        int dx = 0, dy = 0;
+        switch (door.getSide()) {
+            case LEFT -> dx = -1;
+            case RIGHT -> dx = 1;
+            case TOP -> dy = -1;
+            case BOTTOM -> dy = 1;
+        }
+        return new int[]{door.x + dx, door.y + dy};
     }
 }
