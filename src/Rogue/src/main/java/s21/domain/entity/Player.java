@@ -116,9 +116,4 @@ public class Player extends Character {
     public int getBaseMaxHealth() {
         return baseMaxHealth;
     }
-
-    @Override
-    public String getDisplaySymbol() {
-        return "@";
-    }
 }

@@ -17,5 +17,8 @@ public enum CellTypes {
     POTION,
     FOOD,
     SCROLL,
-    GOLD
+    GOLD,
+    DISCOVERED,
+    HIDE,
+    SEE
 }

@@ -5,6 +5,7 @@ import s21.domain.entity.Items.Food;
 import s21.domain.entity.Items.Potion;
 import s21.domain.entity.Items.Scroll;
 import s21.domain.entity.Items.Weapon;
+import s21.domain.entity.Player;
 import s21.domain.entity.Position;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Utillity;
@@ -21,6 +22,7 @@ public class GenerateMap {
     public void generateMap() {
         generateAll();
         currentField.updateField();
+        currentField.initSeeField();
     }
 
     public void generateAll() {
@@ -28,7 +30,7 @@ public class GenerateMap {
         generateStartEndRoom();
         generateRoads();
         generateEnemies();
-        currentField.startPlayerPosition();
+        startPlayerPosition();
         generateWeapons();
         generatePotions();
         generateFood();
@@ -155,10 +157,7 @@ public class GenerateMap {
             int roomB = Utillity.findRoomByDoor(toDoor.x, toDoor.y, currentField);
             boolean vertical = Utillity.isVertical(roomA, roomB);
             boolean reverseOrder = (fromDoor.getSide() == toDoor.getSide());
-            // используем move (не изменяем его сигнатуру)
             move(path, cx, cy, endX, endY, vertical ? !reverseOrder : reverseOrder);
-
-            // после move дочищаем оставшиеся оси (move может не дойти до конца по одной оси)
             int[] last = path.get(path.size() - 1);
             int lx = last[0], ly = last[1];
             if (lx != endX) {
@@ -177,9 +176,6 @@ public class GenerateMap {
         int ra = Utillity.findRoomByDoor(fromDoor.x, fromDoor.y, currentField);
         int rb = Utillity.findRoomByDoor(toDoor.x, toDoor.y, currentField);
         if (ra != -1 && rb != -1) addConnection(ra, rb);
-
-        System.out.printf("Corridor built: %d,%d → %d,%d | steps=%d | facing=%b%n",
-                fromDoor.x, fromDoor.y, toDoor.x, toDoor.y, path.size(), facing);
     }
 
     public void connectDoorToNearestCorridor(Door door) {
@@ -188,8 +184,6 @@ public class GenerateMap {
             System.out.printf("No existing corridors to attach to door (%d,%d)%n", door.x, door.y);
             return;
         }
-
-        // вычисляем зону двери (0..8)
         int doorCol = Math.max(0, Math.min(Utillity.GAME_WIDTH - 1, door.x)) / Utillity.ZONE_WIDTH;
         int doorRow = Math.max(0, Math.min(Utillity.GAME_HEIGHT - 1, door.y)) / Utillity.ZONE_HEIGHT;
         int doorZone = doorRow * 3 + doorCol;
@@ -209,18 +203,11 @@ public class GenerateMap {
                 if (zone != doorZone) candidates.add(new int[]{px, py});
             }
         }
-        // фолбек: если нет кандидатов в других зонах — берем любые точки
         if (candidates.isEmpty()) {
             for (List<int[]> corridor : currentField.getCorridors()) {
                 for (int[] p : corridor) candidates.add(new int[]{p[0], p[1]});
             }
         }
-
-        if (candidates.isEmpty()) {
-            System.out.printf("No corridor points found to attach door (%d,%d)%n", door.x, door.y);
-            return;
-        }
-
         int bestDist = Integer.MAX_VALUE;
         int bestX = -1, bestY = -1;
         for (int[] p : candidates) {
@@ -231,21 +218,9 @@ public class GenerateMap {
                 bestY = p[1];
             }
         }
-
-        // отладочный вывод
-        int roomKey = Utillity.findRoomByDoor(door.x, door.y, currentField);
-        Sides currentSide = door.getSide();
-        System.out.printf("Door at (%d,%d) belongs to room #%d, side=%s. Start at (%d,%d). Best target: (%d,%d) dist=%d (doorZone=%d)%n",
-                door.x, door.y, roomKey, currentSide, sx, sy, bestX, bestY, bestDist, doorZone);
-
-        // строим путь: добавляем стартовую точку (шаг за дверью)
         List<int[]> path = new ArrayList<>();
         path.add(new int[]{sx, sy});
-
-        // используем существующий move (не меняем его)
         move(path, sx, sy, bestX, bestY, true);
-
-        // дочищаем оставшиеся оси через последнюю точку в path
         int[] last = path.get(path.size() - 1);
         int cx = last[0], cy = last[1];
         if (cx != bestX) {
@@ -256,13 +231,9 @@ public class GenerateMap {
             int[] r = moveAxis(path, cx, cy, bestX, bestY, false);
             cx = r[0]; cy = r[1];
         }
-
         door.setStatus(Door.Status.CONNECTED);
         currentField.getCorridors().add(path);
         currentField.addCorridorToField(path);
-
-        System.out.printf("Attached door %d,%d → corridor point %d,%d | steps=%d | fromZone=%d%n",
-                door.x, door.y, bestX, bestY, path.size(), doorZone);
     }
 
     private void move(List<int[]> path, int cx, int cy, int endX, int endY, boolean sameDir) {
@@ -324,6 +295,30 @@ public class GenerateMap {
         return new int[]{cx, cy};
     }
 
+    public void startPlayerPosition() {
+        for (Room room : currentField.getRooms().values()) {
+            if (room.getStartRoom()) {
+                int startX = room.getX() + room.getWidth() / 2;
+                int startY = room.getY() + room.getHeight() / 2;
+                if (currentField.getPlayer() == null) {
+                    Player newPlayer = new Player(2, 2, 2, 2, new Position(startX, startY), currentField);
+                    currentField.setPlayer(newPlayer);
+                } else {
+                    Position pos = new Position(startX, startY);
+                    currentField.getPlayer().setPosition(pos);
+                }
+            }
+            if (room.getEndRoom()) {
+                int posX = room.getX() + room.getWidth() / 2;
+                int posY = room.getY() + room.getHeight() / 2;
+                if (Utillity.inRange(new Position(posX, posY))) {
+                    currentField.getField()[posY][posX] = CellTypes.NEXT_LEVEL;
+                }
+            }
+        }
+    }
+
+
     public void generateEnemies() {
         int minEnemies = Utillity.MIN_ENEMIES + (currentField.getLevel() - 1) * Utillity.LEVEL_INCREASE;
         int maxEnemies = (int) (minEnemies + minEnemies * 0.5);
@@ -351,7 +346,7 @@ public class GenerateMap {
             int maxHp = hp;
             int power = 3 + lvl;
             int agility = 2 + lvl / 2;
-            int hostility = Utillity.random(30, 90);
+            int hostility = 2;
 
             Enemy enemy = new Enemy(type, hp, maxHp, power, agility, hostility, spawnPos, currentField);
             currentField.getEnemies().add(enemy);

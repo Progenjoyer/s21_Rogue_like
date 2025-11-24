@@ -29,8 +29,13 @@ public abstract class Character {
             case DOWN -> position.down();
             case LEFT -> position.left();
             case RIGHT -> position.right();
+            case UPLEFT -> new Position(position.x() - 1, position.y() - 1);
+            case UPRIGHT -> new Position(position.x() + 1, position.y() - 1);
+            case DOWNLEFT -> new Position(position.x() - 1, position.y() + 1);
+            case DOWNRIGHT -> new Position(position.x() + 1, position.y() + 1);
             default -> position;
         };
+        if (newPosition.equals(position)) return;
         if (Utillity.canMove(newPosition, getField())) {
             this.position = newPosition;
             this.direction = direction;
@@ -109,6 +114,4 @@ public abstract class Character {
     public void setPosition(Position position) {
         this.position = position;
     }
-
-    public abstract String getDisplaySymbol();
 }

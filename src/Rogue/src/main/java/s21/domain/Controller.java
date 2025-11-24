@@ -1,5 +1,6 @@
 package s21.domain;
 
+import s21.domain.entity.Enemy;
 import s21.domain.entity.Items.Item;
 import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
@@ -32,8 +33,12 @@ public class Controller {
         player.getBackpack().useItem(player, type, index);
     }
 
-    public CellTypes[][] goalFieldPrint() {
-        return model.goalFieldPrint();
+    public boolean loadGame() {
+        return model.loadGame();
+    }
+
+    public void saveGame() {
+        model.saveGame();
     }
 
     public boolean isGameOver() {
@@ -47,6 +52,8 @@ public class Controller {
     public Player getPlayer() {
         return model.getPlayer();
     }
+
+    public List<Enemy> getEnemies() { return model.getEnemies(); }
 
     public int getLevel() {
         return model.getLevel();

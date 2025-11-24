@@ -13,40 +13,55 @@ import s21.domain.entity.Items.Item;
 import s21.domain.entity.Player;
 import s21.domain.utill.CellTypes;
 import s21.domain.utill.Direction;
+import s21.domain.utill.Utillity;
 
 import java.io.IOException;
 import java.util.List;
 
 public class RogueGame {
-    private static final int MAP_HEIGHT = 40;
-
     private final Screen screen;
     private final TextGraphics tg;
+    private final Model model;
     private final Controller controller;
+    private final Menu menu;
 
     public RogueGame() throws IOException {
         Terminal terminal = new DefaultTerminalFactory()
-                .setInitialTerminalSize(new TerminalSize(90, 45))
+                .setInitialTerminalSize(new TerminalSize(120, 45))
                 .createTerminal();
         screen = new TerminalScreen(terminal);
         screen.startScreen();
+        screen.doResizeIfNecessary();
         tg = screen.newTextGraphics();
-
-        Model model = new Model();
+        model = new Model();
         controller = new Controller(model);
-        controller.createGame();
+        menu = new Menu();
     }
 
     public void run() throws IOException {
+        int menuChoice = menu.showAndWait(screen, tg);
+        if (menuChoice == Menu.NEW_GAME) {
+            controller.createGame();
+    } else if (menuChoice == Menu.LOAD_GAME) {
+            controller.loadGame();
+        } else if (menuChoice == Menu.SCOREBOARD) {
+            // controller.getRecords();
+            // showrecordTable()
+        } else {
+            screen.stopScreen();
+            return;
+        }
         while (true) {
             drawAll();
-
             KeyStroke key = screen.readInput();
             if (key == null) continue;
-
             char ch = Character.toLowerCase(key.getCharacter());
-            if (ch == 'q') break;
-
+            if (ch == 'q') {
+                if (!controller.isGameOver()) {
+                    controller.saveGame();
+                }
+                break;
+            }
             Direction dir = switch (ch) {
                 case 'w' -> Direction.UP;
                 case 's' -> Direction.DOWN;
@@ -63,16 +78,20 @@ public class RogueGame {
             else if (ch == 'k') usePotion();
             else if (ch == 'e') useScroll();
 
+            // === Переход на следующий уровень + сохранение ===
+            if (controller.isOnNextLevelStair()) {
+                controller.saveGame(); // Сохраняем текущий прогресс
+                controller.nextLevel();
+            }
+
+            // === Проверка смерти (без сохранения!) ===
             if (controller.isGameOver()) {
                 drawAll();
                 tg.putString(25, 20, "=== GAME OVER === Нажмите любую клавишу...");
                 screen.refresh();
                 screen.readInput();
+                // После смерти НЕ сохраняем!
                 break;
-            }
-
-            if (controller.isOnNextLevelStair()) {
-                controller.nextLevel();
             }
         }
         screen.stopScreen();
@@ -88,9 +107,8 @@ public class RogueGame {
     private void drawMap() {
         CellTypes[][] field = controller.getFieldForRender();
         Player player = controller.getPlayer();
-
-        for (int y = 0; y < field.length && y < MAP_HEIGHT; y++) {
-            for (int x = 0; x < field[y].length; x++) {
+        for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {
+            for (int x = 0; x < Utillity.GAME_WIDTH; x++) {
                 boolean isPlayer = (x == player.getPosition().x() && y == player.getPosition().y());
                 char sym = getSymbol(field[y][x], isPlayer);
                 tg.setForegroundColor(getColor(field[y][x]));
@@ -101,16 +119,25 @@ public class RogueGame {
 
     private void drawStatusBar() {
         Player p = controller.getPlayer();
-        int y = MAP_HEIGHT + 1;
-        tg.drawLine(0, y - 1, 89, y - 1, '─');
-
-        tg.putString(2, y++,String.format("Уровень: %d    Здоровье: %d/%d    Сила: %d    Ловкость: %d    Золото: %d    Рюкзак: %d",
-                controller.getLevel(), p.getHealth(), p.getMaxHealth(), p.getPower(), p.getAgility(),
-                controller.getGold(), controller.getBackpackSize()));
-
+        int x = Utillity.GAME_WIDTH + 2;
+        int y = 1;
+        tg.drawLine(Utillity.GAME_WIDTH, 0, Utillity.GAME_WIDTH, Utillity.GAME_HEIGHT - 1, '│');
+        tg.putString(x, y++, "=== ИНФО ===");
+        tg.putString(x, y++, String.format("Уровень: %d", controller.getLevel()));
+        tg.putString(x, y++, String.format("HP: %d/%d", p.getHealth(), p.getMaxHealth()));
+        tg.putString(x, y++, String.format("Сила: %d", p.getPower()));
+        tg.putString(x, y++, String.format("Ловкость: %d", p.getAgility()));
+        tg.putString(x, y++, String.format("Золото: %d", controller.getGold()));
+        tg.putString(x, y++, String.format("Рюкзак: %d/9", controller.getBackpackSize()));
+        y++;
+        tg.putString(x, y++, "=== Управление ===");
+        tg.putString(x, y++, "WASD — движение");
+        tg.putString(x, y++, "H J K E — инвентарь");
+        tg.putString(x, y++, "Q — выход");
+        y++;
         Item weapon = p.getCurrentWeapon();
-        tg.putString(2, y++, "Оружие: " + (weapon != null ? weapon.toString() : "нет"));
-        tg.putString(2, y, "WASD-движение  H-оружие  J-еда  K-эликсиры  E-свитки  Q-выход");
+        tg.putString(x, y++, "Оружие:");
+        tg.putString(x, y++, weapon != null ? weapon.toString() : "нет");
     }
 
     private void useFood() {
