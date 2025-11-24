@@ -43,7 +43,6 @@ public class Field {
 
     public void updateField() {
         initField();
-        initSeeField();
         for (Room room : getRooms().values()) {
             addRoomToField(room);
         }
@@ -184,42 +183,50 @@ public class Field {
 
     public void discoverCells(Player player) {
         if (player == null || player.getPosition() == null) return;
-        int x = player.getPosition().x();
-        int y = player.getPosition().y();
-        List<Position> neighboursCells = Utillity.neighborsCell(player.getPosition(), true);
-        for (Position neighbourCell : neighboursCells) {
-            if (Utillity.inRange(neighbourCell)) {
-                // Помечаем соседнюю клетку как "видимую" или "исследуемую"
-                seeField[neighbourCell.y()][neighbourCell.x()] = CellTypes.SEE;
+
+        int px = player.getPosition().x();
+        int py = player.getPosition().y();
+
+        // 1) Раскрываем соседние клетки (включая диагонали)
+        List<Position> neighbours = Utillity.neighborsCell(player.getPosition(), true);
+        for (Position n : neighbours) {
+            if (Utillity.inRange(n)) {
+                seeField[n.y()][n.x()] = CellTypes.SEE;
             }
         }
-        int roomKey = -1;
-        if (getField()[y][x] != CellTypes.ROAD && getField()[y][x] != CellTypes.DOOR) { // Также учитываем двери как часть "не-комнаты"?
-            roomKey = Utillity.getZone(x, y); // Предполагаем, что getZone возвращает ID комнаты
+
+        // 2) Определим, в какой (если в какой) комнате находится игрок,
+        //    проверкой прямоугольников комнат (а не значения в field).
+        Room containingRoom = null;
+        for (Room room : rooms.values()) {
+            int sx = room.getX();
+            int sy = room.getY();
+            int ex = sx + room.getWidth() - 1;
+            int ey = sy + room.getHeight() - 1;
+            if (px >= sx && px <= ex && py >= sy && py <= ey) {
+                containingRoom = room;
+                break;
+            }
         }
 
-        if (roomKey != -1) {
-            Room room = rooms.get(roomKey);
-            if (room != null) {
-                int roomStartX = room.getX();
-                int roomStartY = room.getY();
-                int roomEndX = roomStartX + room.getWidth() - 1;
-                int roomEndY = roomStartY + room.getHeight() - 1;
+        // 3) Если игрок в комнате — делаем всю комнату видимой
+        if (containingRoom != null) {
+            int roomStartX = containingRoom.getX();
+            int roomStartY = containingRoom.getY();
+            int roomEndX = roomStartX + containingRoom.getWidth() - 1;
+            int roomEndY = roomStartY + containingRoom.getHeight() - 1;
 
-                // Проходим по всем клеткам комнаты
-                for (int ry = roomStartY; ry <= roomEndY; ry++) {
-                    for (int rx = roomStartX; rx <= roomEndX; rx++) {
-                        Position roomPos = new Position(rx, ry);
-                        // Проверяем, в пределах ли поле (обычно да, но на всякий случай)
-                        if (Utillity.inRange(roomPos)) {
-                            // Помечаем клетку комнаты как "видимую"
-                            seeField[ry][rx] = CellTypes.SEE;
-                        }
+            for (int y = roomStartY; y <= roomEndY; y++) {
+                for (int x = roomStartX; x <= roomEndX; x++) {
+                    Position pos = new Position(x, y);
+                    if (Utillity.inRange(pos)) {
+                        seeField[y][x] = CellTypes.SEE;
                     }
                 }
             }
         }
     }
+
 
     public void updateDiscoveredCells() {
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {

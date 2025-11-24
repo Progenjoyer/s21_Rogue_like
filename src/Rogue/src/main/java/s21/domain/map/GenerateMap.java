@@ -22,6 +22,7 @@ public class GenerateMap {
     public void generateMap() {
         generateAll();
         currentField.updateField();
+        currentField.initSeeField();
     }
 
     public void generateAll() {
