@@ -5,7 +5,7 @@ import s21.domain.utill.Utillity;
 import s21.domain.map.Field;
 
 public abstract class Character {
-    protected Field field;
+    protected transient Field field;
     protected int health;  // здоровье
     protected int maxHealth;
     protected int power;  // сила
@@ -33,7 +33,7 @@ public abstract class Character {
             case UPRIGHT -> new Position(position.x() + 1, position.y() - 1);
             case DOWNLEFT -> new Position(position.x() - 1, position.y() + 1);
             case DOWNRIGHT -> new Position(position.x() + 1, position.y() + 1);
-            default -> position;
+            default -> {yield position;}
         };
         if (newPosition.equals(position)) return;
         if (Utillity.canMove(newPosition, getField())) {

@@ -134,6 +134,19 @@ public class RogueGame {
         Item weapon = p.getCurrentWeapon();
         tg.putString(x, y++, "Оружие:");
         tg.putString(x, y++, weapon != null ? weapon.toString() : "нет");
+        y += 1;
+        tg.putString(x, y++, "=== Сообщения ===");
+
+        List<String> messages = controller.getMessages();
+        int maxLines = 8;
+        int count = Math.min(maxLines, messages.size());
+
+        for (int i = 0; i < count; i++) {
+            String msg = messages.get(i);
+            int maxLen = 28;
+            if (msg.length() > maxLen) msg = msg.substring(0, maxLen - 1) + "…";
+            tg.putString(x, y++, msg);
+        }
     }
 
     private void useFood() {

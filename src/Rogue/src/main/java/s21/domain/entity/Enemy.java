@@ -44,6 +44,29 @@ public class Enemy extends Character {
         return Math.max(1, finalDamage);
     }
 
+    public void fight(Player player) {
+        double hitChanceAtt = this.calculateHitChance(player);
+        double rollAtt = Math.random() * 100.0;
+        field.pushMessage(this.getType() + " атакует: шанс=" + String.format("%.1f", hitChanceAtt) + "%");
+        if (rollAtt <= hitChanceAtt) {
+            int dmg = this.calculateDamage();
+            player.takeDamage(dmg);
+            field.pushMessage(this.getType() + " попал: -" + dmg + " HP (Игрок: " + player.getHealth() + "/" + player.getMaxHealth() + ")");
+        } else {
+            field.pushMessage(this.getType() + " промахнулся.");
+        }
+        double hitChanceDef = player.calculateHitChance(this);
+        double rollDef = Math.random() * 100.0;
+        field.pushMessage("Игрок контратакует: шанс=" + String.format("%.1f", hitChanceDef) + "%");
+        if (rollDef <= hitChanceDef) {
+            int dmg2 = player.calculateDamage();
+            this.takeDamage(dmg2);
+            field.pushMessage("Игрок попал: -" + dmg2 + " HP (Враг: " + this.getHealth() + "/" + this.getMaxHealth() + ")");
+        } else {
+            field.pushMessage("Игрок промахнулся.");
+        }
+    }
+
     @Override
     public double calculateHitChance(Character target) {
         if (target == null || !target.isAlive()) {
@@ -58,24 +81,21 @@ public class Enemy extends Character {
     public void move() {
         Position start = this.getPosition();
         Position end = field.getPlayer().getPosition();
-
-        System.out.println("Type - " + getType());
-        System.out.println("Enemy position = (" + start.x() + ", " + start.y() + ")");
-        System.out.println("Player position = (" + end.x() + ", " + end.y() + ")");
-
         List<Position> path = PathFinder.findPath(field.getField(), start, end, getType() == EnemyType.SNAKE);
-
         System.out.println("path size = " + path.size());
         System.out.println("hostility = " + hostility);
-
         if (hostility > (path.size()-5)) {
             System.out.println("Enemy to Player " + getType());
-            moveToPlayer();
+            if (path.size() < 3) {
+                fight(field.getPlayer());
+            }
+            else {
+                moveToPlayer();
+            }
         } else {
             randomMove();
         }
     }
-
 
     public void moveToPlayer() {
         Position start = this.getPosition();

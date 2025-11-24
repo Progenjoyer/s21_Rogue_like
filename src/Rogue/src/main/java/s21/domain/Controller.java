@@ -59,7 +59,10 @@ public class Controller {
         return model.getLevel();
     }
 
-//    public List<Item> getBackpackItems() {
+    public List<String> getMessages() {
+        return model.getMessages();
+    }
+    //    public List<Item> getBackpackItems() {
 //        return model.getPlayer().getBackpack().getAllItems();
 //    }
 

@@ -23,6 +23,7 @@ public class Field {
     private ArrayList<Potion> potions;
     private Player player;
     private int level;
+    private final Deque<String> messages;
 
     public Field() {
         rooms = new HashMap<>();
@@ -36,6 +37,7 @@ public class Field {
         food = new ArrayList<>();
         scrolls = new ArrayList<>();
         potions = new ArrayList<>();
+        messages = new ArrayDeque<>();
         level = 1;
     }
 
@@ -268,6 +270,14 @@ public class Field {
             }
         }
     }
+
+    public void pushMessage(String msg) {
+        if (msg == null) return;
+        messages.addFirst(msg);
+        while (messages.size() > 20) messages.removeLast();
+    }
+
+    public List<String> getMessages() { return new ArrayList<>(messages); }
 
     public Item getItemAtCell(int x, int y) {
         for (Weapon weapon : weapons) {

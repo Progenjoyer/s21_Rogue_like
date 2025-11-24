@@ -59,7 +59,7 @@ public class Model {
     }
 
     public boolean gameOver() {
-        return field.getPlayer().getHealth() < 0;
+        return field.getPlayer().getHealth() <= 0;
     }
 
     public Player getPlayer() {
@@ -72,4 +72,7 @@ public class Model {
         return field.getLevel();
     }
 
+    public List<String> getMessages() {
+        return field.getMessages();
+    }
 }
