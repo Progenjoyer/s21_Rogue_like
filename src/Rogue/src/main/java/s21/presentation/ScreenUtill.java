@@ -34,7 +34,6 @@ public class ScreenUtill {
             "|                              |",
             "|          NEW   GAME          |",
             "|          LOAD  GAME          |",
-            "|          SCOREBOARD          |",
             "|          EXIT  GAME          |",
             "|                              |",
             "+------------------------------+",

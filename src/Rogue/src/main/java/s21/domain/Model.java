@@ -37,7 +37,7 @@ public class Model {
     }
 
     public void saveGame() {
-        data.updateFromField(field); // тут ошибка
+        data.updateFromField(field);
         JsonLoader.saveGame(data);
     }
 

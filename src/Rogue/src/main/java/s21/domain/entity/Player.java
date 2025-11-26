@@ -6,7 +6,7 @@ import s21.domain.map.Field;
 public class Player extends Character {
 
     private Weapon currentWeapon;
-    private Backpack backpack;
+    private transient Backpack backpack;
     private int basePower;
     private int baseAgility;
     private int baseMaxHealth;
@@ -51,6 +51,10 @@ public class Player extends Character {
 
     public Backpack getBackpack() {
         return backpack;
+    }
+
+    public void setBackpack(Backpack backpack) {
+        this.backpack = backpack;
     }
 
     public void setCurrentWeapon(Weapon currentWeapon) {

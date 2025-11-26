@@ -1,5 +1,6 @@
 package s21.datalayer;
 
+import s21.domain.entity.Backpack;
 import s21.domain.entity.Enemy;
 import s21.domain.entity.Items.Food;
 import s21.domain.entity.Items.Potion;
@@ -28,11 +29,10 @@ public class GameData {
     private ArrayList<Food> food;
     private ArrayList<Scroll> scrolls;
     private ArrayList<Potion> potions;
-
+    private int gold;
     private Player player;
     private int level;
 
-    /** ОБЯЗАТЕЛЕН для Gson */
     public GameData() {
         this.rooms = new HashMap<>();
         this.connections = new HashSet<>();
@@ -43,6 +43,7 @@ public class GameData {
         this.scrolls = new ArrayList<>();
         this.potions = new ArrayList<>();
         this.level = 1;
+        this.gold = 0;
     }
 
     public void updateFromField(Field field) {
@@ -67,7 +68,7 @@ public class GameData {
         this.food = new ArrayList<>(field.getFood());
         this.scrolls = new ArrayList<>(field.getScrolls());
         this.potions = new ArrayList<>(field.getPotions());
-
+        this.gold = field.getPlayer().getBackpack().getGold();
         this.player = field.getPlayer();
     }
 
@@ -102,7 +103,25 @@ public class GameData {
         field.getScrolls().addAll(this.scrolls);
         field.getPotions().clear();
         field.getPotions().addAll(this.potions);
+        fillBackpack(field.getPlayer());
     }
+
+    public void fillBackpack(Player player) {
+        if (player.getBackpack() == null) {
+            player.setBackpack(new Backpack());
+        }
+        Backpack bp = player.getBackpack();
+        bp.getWeapons().clear();
+        bp.getWeapons().addAll(this.weapons);
+        bp.getFood().clear();
+        bp.getFood().addAll(this.food);
+        bp.getPotions().clear();
+        bp.getPotions().addAll(this.potions);
+        bp.getScrolls().clear();
+        bp.getScrolls().addAll(this.scrolls);
+        bp.addGold(this.gold);
+    }
+
 
     public CellTypes[][] getField() { return field; }
     public void setField(CellTypes[][] field) { this.field = field; }

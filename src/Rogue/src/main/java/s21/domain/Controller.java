@@ -62,9 +62,6 @@ public class Controller {
     public List<String> getMessages() {
         return model.getMessages();
     }
-    //    public List<Item> getBackpackItems() {
-//        return model.getPlayer().getBackpack().getAllItems();
-//    }
 
     public int getBackpackSize() {
         return model.getPlayer().getBackpack().size();

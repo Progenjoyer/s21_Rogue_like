@@ -44,9 +44,6 @@ public class RogueGame {
             controller.createGame();
     } else if (menuChoice == Menu.LOAD_GAME) {
             controller.loadGame();
-        } else if (menuChoice == Menu.SCOREBOARD) {
-            // controller.getRecords();
-            // showrecordTable()
         } else {
             screen.stopScreen();
             return;
@@ -74,9 +71,8 @@ public class RogueGame {
             else if (ch == 'j') useFood();
             else if (ch == 'k') usePotion();
             else if (ch == 'e') useScroll();
-
             if (controller.isOnNextLevelStair()) {
-                controller.saveGame(); // Сохраняем текущий прогресс
+                controller.saveGame();
                 controller.nextLevel();
             }
             if (controller.isGameOver()) {
