@@ -24,6 +24,7 @@ public class Field {
     private Player player;
     private int level;
     private final Deque<String> messages;
+    private Map<Position, Integer> goldAmounts = new HashMap<>();
 
     public Field() {
         rooms = new HashMap<>();
@@ -177,14 +178,61 @@ public class Field {
         if (item != null && player.getBackpack().addItem(item)) {
             removeItem(item);
             System.out.println("Подобран предмет: " + item.getType());
+
+        } else if (field[position.y()][position.x()] == CellTypes.GOLD) {
+            Integer goldAmount = goldAmounts.remove(position);
+            if (goldAmount != null) {
+                player.getBackpack().addGold(goldAmount);
+                field[position.y()][position.x()] = CellTypes.ROOM;
+                System.out.println("Подобрано золота: " + goldAmount);
+            }
         }
     }
 
     public void moveCreatures() {
-        for (Enemy enemy : enemies) {
+        Iterator<Enemy> iterator = enemies.iterator();
+        while (iterator.hasNext()) {
+            Enemy enemy = iterator.next();
+            Position currentPos = enemy.getPosition();
+            field[currentPos.y()][currentPos.x()] = CellTypes.ROOM;
             enemy.move();
+            if (!enemy.isAlive()) {
+                iterator.remove();
+            } else {
+                Position newPos = enemy.getPosition();
+                field[newPos.y()][newPos.x()] = getEnemyCellType(enemy.getType());
+            }
         }
-        updateField();
+    }
+
+    private CellTypes getEnemyCellType(Enemy.EnemyType type) {
+        return switch (type) {
+            case ZOMBIE -> CellTypes.ZOMBIE;
+            case VAMPIRE -> CellTypes.VAMPIRE;
+            case GHOST -> CellTypes.GHOST;
+            case OGRE -> CellTypes.OGRE;
+            case SNAKE -> CellTypes.SNAKE;
+        };
+    }
+
+    public void generateGoldFromEnemy(Position position, Enemy.EnemyType type) {
+        int goldAmount = calcGoldFromEnemy(type);
+        field[position.y()][position.x()] = CellTypes.GOLD;
+        goldAmounts.put(position, goldAmount);
+    }
+
+    private int calcGoldFromEnemy(Enemy.EnemyType type) {
+        int baseGold = switch (type) {
+            case ZOMBIE -> 5;
+            case VAMPIRE -> 15;
+            case GHOST -> 10;
+            case OGRE -> 20;
+            case SNAKE -> 12;
+        };
+        int levelBonus = (level - 1) * 2;
+        int randomBonus = Utillity.random(0, 5);
+
+        return baseGold + levelBonus + randomBonus;
     }
 
     public void initSeeField() {
@@ -197,20 +245,14 @@ public class Field {
 
     public void discoverCells(Player player) {
         if (player == null || player.getPosition() == null) return;
-
         int px = player.getPosition().x();
         int py = player.getPosition().y();
-
-        // 1) Раскрываем соседние клетки (включая диагонали)
         List<Position> neighbours = Utillity.neighborsCell(player.getPosition(), true);
         for (Position n : neighbours) {
             if (Utillity.inRange(n)) {
                 seeField[n.y()][n.x()] = CellTypes.SEE;
             }
         }
-
-        // 2) Определим, в какой (если в какой) комнате находится игрок,
-        //    проверкой прямоугольников комнат (а не значения в field).
         Room containingRoom = null;
         for (Room room : rooms.values()) {
             int sx = room.getX();
@@ -222,8 +264,6 @@ public class Field {
                 break;
             }
         }
-
-        // 3) Если игрок в комнате — делаем всю комнату видимой
         if (containingRoom != null) {
             int roomStartX = containingRoom.getX();
             int roomStartY = containingRoom.getY();
@@ -240,7 +280,6 @@ public class Field {
             }
         }
     }
-
 
     public void updateDiscoveredCells() {
         for (int y = 0; y < Utillity.GAME_HEIGHT; y++) {

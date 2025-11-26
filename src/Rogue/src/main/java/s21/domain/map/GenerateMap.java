@@ -13,7 +13,7 @@ import s21.domain.utill.Utillity;
 import java.util.*;
 
 public class GenerateMap {
-    Field currentField = new Field();
+    Field currentField;
 
     public GenerateMap(Field currentField) {
         this.currentField = currentField;
@@ -22,6 +22,7 @@ public class GenerateMap {
     public void generateMap() {
         generateAll();
         currentField.updateField();
+        generateStairs();
         currentField.initSeeField();
     }
 
@@ -187,12 +188,9 @@ public class GenerateMap {
         int doorCol = Math.max(0, Math.min(Utillity.GAME_WIDTH - 1, door.x)) / Utillity.ZONE_WIDTH;
         int doorRow = Math.max(0, Math.min(Utillity.GAME_HEIGHT - 1, door.y)) / Utillity.ZONE_HEIGHT;
         int doorZone = doorRow * 3 + doorCol;
-
         int[] start = Utillity.offsetBySide(door);
         int sx = start[0];
         int sy = start[1];
-
-        // собираем кандидатов сначала в других зонах
         List<int[]> candidates = new ArrayList<>();
         for (List<int[]> corridor : currentField.getCorridors()) {
             for (int[] p : corridor) {
@@ -301,13 +299,19 @@ public class GenerateMap {
                 int startX = room.getX() + room.getWidth() / 2;
                 int startY = room.getY() + room.getHeight() / 2;
                 if (currentField.getPlayer() == null) {
-                    Player newPlayer = new Player(2, 2, 2, 2, new Position(startX, startY), currentField);
+                    Player newPlayer = new Player(Utillity.PLAYER_START_HEALTH, Utillity.PLAYER_START_MAX_HEALTH,
+                            Utillity.PLAYER_START_POWER, Utillity.PLAYER_START_AGILITY, new Position(startX, startY), currentField);
                     currentField.setPlayer(newPlayer);
                 } else {
                     Position pos = new Position(startX, startY);
                     currentField.getPlayer().setPosition(pos);
                 }
             }
+        }
+    }
+
+    public void generateStairs() {
+        for (Room room : currentField.getRooms().values()) {
             if (room.getEndRoom()) {
                 int posX = room.getX() + room.getWidth() / 2;
                 int posY = room.getY() + room.getHeight() / 2;
@@ -317,7 +321,6 @@ public class GenerateMap {
             }
         }
     }
-
 
     public void generateEnemies() {
         int minEnemies = Utillity.MIN_ENEMIES + (currentField.getLevel() - 1) * Utillity.LEVEL_INCREASE;
@@ -342,13 +345,12 @@ public class GenerateMap {
             Position spawnPos = pickRandomFreeCell(freeCells);
             Enemy.EnemyType type = Enemy.EnemyType.values()[Utillity.random(0, Enemy.EnemyType.values().length - 1)];
             int lvl = Math.max(1, currentField.getLevel());
-            int hp = 10 + lvl * 2;
-            int maxHp = hp;
-            int power = 3 + lvl;
-            int agility = 2 + lvl / 2;
-            int hostility = 2;
-
-            Enemy enemy = new Enemy(type, hp, maxHp, power, agility, hostility, spawnPos, currentField);
+            int[] stats = generateEnemyStats(type, lvl);
+            int health = stats[0];
+            int power = stats[1];
+            int agility = stats[2];
+            int hostility = stats[3];
+            Enemy enemy = new Enemy(type, health, health, power, agility, hostility, spawnPos, currentField);
             currentField.getEnemies().add(enemy);
             int newCount = roomEnemyCount.get(room) + 1;
             roomEnemyCount.put(room, newCount);
@@ -357,8 +359,45 @@ public class GenerateMap {
             }
         }
         currentField.addEnemiesToField();
-        System.out.printf("Generated %d enemies across %d rooms (remaining available rooms=%d)%n",
-                countEnemies, currentField.getEnemies().size(), roomPool.size());
+        System.out.printf("Generated %d enemies across %d rooms (remaining available rooms=%d)%n", countEnemies, currentField.getEnemies().size(), roomPool.size());
+    }
+
+    private int[] generateEnemyStats(Enemy.EnemyType type, int level) {
+        int health = 0, power = 0, agility = 0, hostility = 0;
+        switch (type) {
+            case ZOMBIE:
+                health = Utillity.ZOMBIE_BASE_HEALTH + level * 3;
+                power = Utillity.ZOMBIE_BASE_POWER + level;
+                agility = Utillity.ZOMBIE_BASE_AGILITY + level / 2;
+                hostility = Utillity.random(2, 4);
+                break;
+            case VAMPIRE:
+                health = Utillity.VAMPIRE_BASE_HEALTH + level * 2;
+                power = Utillity.VAMPIRE_BASE_POWER + level;
+                agility = Utillity.VAMPIRE_BASE_AGILITY + level;
+                hostility = Utillity.random(4, 5);
+                break;
+            case GHOST:
+                health = Utillity.GHOST_BASE_HEALTH + level;
+                power = Utillity.GHOST_BASE_POWER + level / 2;
+                agility = Utillity.GHOST_BASE_AGILITY + level;
+                hostility = Utillity.random(1, 3);
+                break;
+            case OGRE:
+                health = Utillity.OGRE_BASE_HEALTH + level * 4;
+                power = Utillity.OGRE_BASE_POWER + level * 2;
+                agility = Utillity.OGRE_BASE_AGILITY;
+                hostility = Utillity.random(3, 4);
+                break;
+            case SNAKE:
+                health = Utillity.SNAKE_BASE_HEALTH + level;
+                power = Utillity.SNAKE_BASE_POWER + level;
+                agility = Utillity.SNAKE_BASE_AGILITY + level;
+                hostility = Utillity.random(3, 5);
+                break;
+        }
+
+        return new int[]{health, power, agility, hostility};
     }
 
     public void generateWeapons() {
@@ -498,36 +537,6 @@ public class GenerateMap {
         currentField.addScrollsToField();
     }
 
-    public void generateGold() {
-        int count = 8 + currentField.getLevel() * 3;
-        int MAX_GOLD_PER_ROOM = 3;
-
-        Map<Room, Integer> roomCount = new LinkedHashMap<>();
-        for (Room room : currentField.getRooms().values()) {
-            if (!room.getStartRoom()) {
-                roomCount.put(room, 0);
-            }
-        }
-        List<Room> roomPool = new ArrayList<>(roomCount.keySet());
-        Collections.shuffle(roomPool);
-
-        for (int i = 0; i < count && !roomPool.isEmpty(); i++) {
-            Room room = roomPool.get(Utillity.random(0, roomPool.size() - 1));
-            List<Position> freeCells = collectFreeCellsInRoom(room);
-            if (freeCells.isEmpty()) {
-                roomPool.remove(room);
-                continue;
-            }
-            Position pos = pickRandomFreeCell(freeCells);
-            currentField.getField()[pos.y()][pos.x()] = CellTypes.GOLD;  // ← Клетка с золотом
-            int newCount = roomCount.get(room) + 1;
-            roomCount.put(room, newCount);
-            if (newCount >= MAX_GOLD_PER_ROOM) {
-                roomPool.remove(room);
-            }
-        }
-    }
-
     public List<Position> collectFreeCellsInRoom(Room room) {
         List<Position> free = new ArrayList<>();
         int x0 = room.getX();
@@ -568,9 +577,5 @@ public class GenerateMap {
         startRoom.setStartRoom(true);
         endRoom.setEndRoom(true);
         System.out.printf("Start room: #%d | End room: #%d%n", startRoomId, endRoomId);
-    }
-
-    public Field getFieldObject() {
-        return currentField;
     }
 }

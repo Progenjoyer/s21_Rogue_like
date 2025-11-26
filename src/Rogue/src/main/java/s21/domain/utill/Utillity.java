@@ -27,10 +27,25 @@ public class Utillity {
     public static final int MAX_SCROLLS = 3;
     public static final int MIN_FOOD = 1;
     public static final int MAX_FOOD = 5;
-    public static final int LOW_HOSTILITY = 2;
-    public static final int MEDIUM_HOSTILITY = 3;
-    public static final int HIGH_HOSTILITY = 5;
-    public static final int SUPER_HOSTILITY = 7;
+    public static final int PLAYER_START_HEALTH = 20;
+    public static final int PLAYER_START_MAX_HEALTH = 20;
+    public static final int PLAYER_START_POWER = 5;
+    public static final int PLAYER_START_AGILITY = 6;
+    public static final int ZOMBIE_BASE_HEALTH = 15;
+    public static final int VAMPIRE_BASE_HEALTH = 12;
+    public static final int GHOST_BASE_HEALTH = 8;
+    public static final int OGRE_BASE_HEALTH = 20;
+    public static final int SNAKE_BASE_HEALTH = 10;
+    public static final int ZOMBIE_BASE_POWER = 4;
+    public static final int VAMPIRE_BASE_POWER = 3;
+    public static final int GHOST_BASE_POWER = 2;
+    public static final int OGRE_BASE_POWER = 6;
+    public static final int SNAKE_BASE_POWER = 3;
+    public static final int ZOMBIE_BASE_AGILITY = 1;
+    public static final int VAMPIRE_BASE_AGILITY = 5;
+    public static final int GHOST_BASE_AGILITY = 7;
+    public static final int OGRE_BASE_AGILITY = 1;
+    public static final int SNAKE_BASE_AGILITY = 8;
 
     public static int random(int min, int max) {
         return ThreadLocalRandom.current().nextInt(min, max + 1);
@@ -38,12 +53,6 @@ public class Utillity {
 
     public static int manhattan(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
-    }
-
-    public static int getZone(int x, int y) {
-        int col = Math.min(x / ZONE_WIDTH, 2);
-        int row = Math.min(y / ZONE_HEIGHT, 2);
-        return row * 3 + col;
     }
 
     public static CellTypes[][] copyField(CellTypes[][] field) {

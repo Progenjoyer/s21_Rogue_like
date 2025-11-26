@@ -163,11 +163,6 @@ public class RogueGame {
 
     private void useWeapon() {
         List<Item> weapons = controller.getWeaponsList();
-        if (weapons.isEmpty()) {
-            //showMessage("Нет оружия в рюкзаке!");
-            return;
-        }
-
         drawAll();
         int startY = 12;
         int startX = 25;
@@ -207,11 +202,6 @@ public class RogueGame {
     }
 
     private void useItemType(List<Item> items, String title, TextColor color, char typeKey) {
-        if (items.isEmpty()) {
-            //showMessage("Нет " + title.toLowerCase() + " в рюкзаке!");
-            return;
-        }
-
         drawAll();
         int startY = 12;
         int startX = 25;
